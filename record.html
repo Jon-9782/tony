@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Read a story to Kade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f3c24f">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #3a2516; --soft: #6e5442; --sauce: #d9412b; --pasta: #f3c24f; --basil: #3e8e4e; --card: #fffdf7; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: #fff6df; color: var(--ink); font: 19px/1.45 Andika, "Trebuchet MS", system-ui, sans-serif;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+main { max-width: 560px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { margin: 6px 0 0; font: 400 clamp(32px, 9vw, 44px)/1.05 "Lilita One", "Arial Rounded MT Bold", sans-serif; text-align: center; }
+.lead { margin: 0; text-align: center; color: var(--soft); }
+.card { background: var(--card); border: 3px solid var(--ink); border-radius: 24px; box-shadow: 0 6px 0 var(--ink); padding: 18px; display: grid; gap: 12px; }
+.step { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 20px; }
+.step b { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--pasta); border: 2px solid var(--ink); display: grid; place-items: center; }
+label { display: grid; gap: 4px; font-weight: 700; }
+input { font: inherit; font-size: 20px; padding: 12px 14px; border: 3px solid var(--ink); border-radius: 14px; width: 100%; background: #fff; color: var(--ink); }
+input:focus { outline: 4px solid var(--pasta); outline-offset: 2px; }
+.rec { justify-self: center; width: 190px; height: 190px; border-radius: 50%; border: 5px solid var(--ink); background: var(--sauce); color: #fff; box-shadow: 0 8px 0 var(--ink);
+  font: 400 30px/1.1 "Lilita One", sans-serif; display: grid; place-items: center; align-content: center; gap: 6px; cursor: pointer; }
+.rec:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--ink); }
+.rec .dot { width: 46px; height: 46px; border-radius: 50%; background: #fff; }
+.rec.on { background: var(--ink); animation: pulse 1.4s ease-in-out infinite; }
+.rec.on .dot { border-radius: 8px; background: var(--sauce); }
+@keyframes pulse { 0%, 100% { box-shadow: 0 8px 0 #000, 0 0 0 0 rgba(217,65,43,.6); } 50% { box-shadow: 0 8px 0 #000, 0 0 0 18px rgba(217,65,43,0); } }
+.time { text-align: center; font: 400 34px/1 "Lilita One", sans-serif; min-height: 1em; }
+.btn { font: 400 22px/1 "Lilita One", sans-serif; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 16px 18px; background: #fff; color: var(--ink); cursor: pointer; width: 100%; text-decoration: none; text-align: center; display: block; }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.btn.go { background: var(--basil); color: #fff; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+audio { width: 100%; }
+.msg { margin: 0; text-align: center; font-weight: 700; }
+.err { color: var(--sauce); }
+.tips { margin: 0; padding-left: 22px; }
+.tips li + li { margin-top: 6px; }
+.small { font-size: 16px; color: var(--soft); margin: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .rec.on { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>📚 Read a story to Kade</h1>
+  <p class="lead">Your voice will play in Kade's learning app, Tony Rigatoni. It only takes 3 steps.</p>
+
+  <section class="card" id="s1">
+    <div class="step"><b>1</b> Who's reading, and which story?</div>
+    <label>Your name (what Kade calls you)<input id="who" placeholder="Grandma" maxlength="40" autocomplete="off"></label>
+    <label>Story name<input id="title" placeholder="Goodnight Moon" maxlength="60" autocomplete="off"></label>
+  </section>
+
+  <section class="card" id="s2">
+    <div class="step"><b>2</b> Tap the red button and read</div>
+    <button class="rec" id="rec" type="button" aria-label="Start recording"><span class="dot"></span><span id="recTx">Record</span></button>
+    <div class="time" id="time"></div>
+    <p class="msg" id="m2">Tap again when you're done.</p>
+  </section>
+
+  <section class="card" id="s3" hidden>
+    <div class="step"><b>3</b> Listen, then send it</div>
+    <audio id="play" controls></audio>
+    <button class="btn go" id="send" type="button">📤 Send to Jon</button>
+    <a class="btn" id="save" hidden>⬇️ Save the recording</a>
+    <p class="small" id="m3"></p>
+    <button class="btn" id="again" type="button">🔁 Record it again</button>
+  </section>
+
+  <section class="card">
+    <div class="step">💡 Tips for a great story</div>
+    <ul class="tips">
+      <li>Find a quiet room and hold the phone about a foot away.</li>
+      <li>Start with "Hi Kade! It's Grandma!" (use your name).</li>
+      <li>Read slowly and make the voices fun.</li>
+      <li>Stop to ask a question, like "What do you think happens next, Kade?" Wait a moment before going on.</li>
+      <li>Short is great. 2 to 5 minutes is perfect for a 3-year-old.</li>
+    </ul>
+    <p class="small">Rather be on video? Just film yourself reading with your phone's camera and text the video to Jon.</p>
+  </section>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const MIMES = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm'];
+  const mime = (window.MediaRecorder && MediaRecorder.isTypeSupported) ? (MIMES.find(t => MediaRecorder.isTypeSupported(t)) || '') : '';
+  let rec = null, chunks = [], stream = null, t0 = 0, tick = 0, file = null, lock = null;
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const clean = s => s.replace(/[\\/:*?"<>|]+/g, '').trim();
+  function say(el, text, bad) { el.textContent = text; el.classList.toggle('err', !!bad); }
+
+  async function start() {
+    if (!window.MediaRecorder || !navigator.mediaDevices) { say($('m2'), "This phone's browser can't record here. Please use the phone's Voice Memos app and text the recording to Jon instead.", true); return; }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch { say($('m2'), 'Please tap "Allow" so the phone can use the microphone, then tap Record again.', true); return; }
+    chunks = [];
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = finish;
+    rec.start(1000);
+    t0 = Date.now(); $('time').textContent = '0:00';
+    tick = setInterval(() => { const s = (Date.now() - t0) / 1000; $('time').textContent = fmt(s); if (s > 600) say($('m2'), "That's a long one! Tap the button to finish when you're ready."); }, 500);
+    $('rec').classList.add('on'); $('recTx').textContent = 'Stop'; $('rec').setAttribute('aria-label', 'Stop recording');
+    say($('m2'), '🔴 Recording… read your story, then tap Stop.');
+    try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+  }
+  function stop() { if (rec && rec.state === 'recording') rec.stop(); }
+  function finish() {
+    clearInterval(tick); try { stream.getTracks().forEach(t => t.stop()); } catch {} try { lock && lock.release(); } catch {}
+    $('rec').classList.remove('on'); $('recTx').textContent = 'Record'; $('rec').setAttribute('aria-label', 'Start recording');
+    const type = rec.mimeType || mime || 'audio/webm';
+    const blob = new Blob(chunks, { type });
+    const ext = type.includes('mp4') || type.includes('aac') ? 'm4a' : 'webm';
+    const who = clean($('who').value) || 'Family', title = clean($('title').value) || 'A story';
+    file = new File([blob], `Story - ${title} - ${who}.${ext}`, { type });
+    $('play').src = URL.createObjectURL(blob);
+    $('s3').hidden = false; $('s2').hidden = true; $('s1').hidden = true;
+    say($('m2'), ''); $('m3').textContent = '';
+    const canShare = navigator.canShare && navigator.canShare({ files: [file] });
+    $('send').hidden = !canShare;
+    const a = $('save'); a.hidden = !!canShare; a.href = $('play').src; a.download = file.name;
+    if (!canShare) $('m3').textContent = 'Save the recording, then attach it to a text or email to Jon.';
+    $('s3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('rec').addEventListener('click', () => {
+    if (rec && rec.state === 'recording') return stop();
+    if (!$('who').value.trim()) { $('who').focus(); say($('m2'), 'Please type your name first (step 1).', true); return; }
+    start();
+  });
+  $('send').addEventListener('click', async () => {
+    try { await navigator.share({ files: [file], title: 'A story for Kade', text: `${file.name.replace(/^Story - |\.\w+$/g, '')}` }); $('m3').textContent = 'Thank you! Kade is going to love it. 💛'; }
+    catch (e) { if (e && e.name !== 'AbortError') { $('save').hidden = false; $('m3').textContent = 'Sharing did not work. Save the recording, then attach it to a text or email to Jon.'; } }
+  });
+  $('again').addEventListener('click', () => { $('s3').hidden = true; $('s1').hidden = false; $('s2').hidden = false; $('time').textContent = ''; say($('m2'), "Tap again when you're done."); });
+}
+</script>
+</body>
+</html>
