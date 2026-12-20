@@ -42,6 +42,9 @@ audio { width: 100%; }
 .tips { margin: 0; padding-left: 22px; }
 .tips li + li { margin-top: 6px; }
 .small { font-size: 16px; color: var(--soft); margin: 0; }
+.hi { margin: 0; text-align: center; font: 400 30px/1.1 "Lilita One", sans-serif; }
+.opt { font-weight: 400; color: var(--soft); font-size: 16px; }
+.easy .step b { display: none; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { .rec.on { animation: none; } }
 </style>
@@ -51,10 +54,11 @@ audio { width: 100%; }
   <h1>📚 Read a story to Kade</h1>
   <p class="lead">Your voice will play in Kade's learning app, Tony Rigatoni. It only takes 3 steps.</p>
 
+  <p class="hi" id="hi" hidden></p>
   <section class="card" id="s1">
     <div class="step"><b>1</b> Who's reading, and which story?</div>
     <label>Your name (what Kade calls you)<input id="who" placeholder="Grandma" maxlength="40" autocomplete="off"></label>
-    <label>Story name<input id="title" placeholder="Goodnight Moon" maxlength="60" autocomplete="off"></label>
+    <label>Story name <span class="opt">(you can skip this)</span><input id="title" placeholder="Goodnight Moon" maxlength="60" autocomplete="off"></label>
   </section>
 
   <section class="card" id="s2">
@@ -91,6 +95,14 @@ audio { width: 100%; }
   const MIMES = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm'];
   const mime = (window.MediaRecorder && MediaRecorder.isTypeSupported) ? (MIMES.find(t => MediaRecorder.isTypeSupported(t)) || '') : '';
   let rec = null, chunks = [], stream = null, t0 = 0, tick = 0, file = null, lock = null;
+  // personal links (record.html?from=Grandma) fill in the name, so Grandma only has to press the red button
+  const from = (new URLSearchParams(location.search).get('from') || '').replace(/[^\w '\-]/g, '').slice(0, 30).trim();
+  if (from) {
+    $('who').value = from;
+    $('who').closest('label').hidden = true;
+    $('hi').textContent = `Hi ${from}! 👋`; $('hi').hidden = false;
+    document.querySelector('#s1 .step').innerHTML = '<b>1</b> Which story? <span class="opt">(optional)</span>';
+  }
   const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const clean = s => s.replace(/[\\/:*?"<>|]+/g, '').trim();
   function say(el, text, bad) { el.textContent = text; el.classList.toggle('err', !!bad); }

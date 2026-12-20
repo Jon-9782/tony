@@ -659,6 +659,36 @@ label.big-btn { cursor: pointer; }
 .sp-err { font-weight: 700; font-size: 22px; line-height: 1.3; padding: 20px; background: rgba(255,255,255,.12); border-radius: 18px; }
 .sp-err small { font-size: 15px; font-weight: 400; opacity: .9; }
 
+/* ---------- sign recorder ---------- */
+.sr { gap: 12px; }
+.sr-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.sr-tab { border: 2px solid var(--ink); border-radius: 999px; background: var(--plate); padding: 8px 14px; font-weight: 700; font-size: 16px; }
+.sr-tab.on { background: var(--pasta); box-shadow: 0 3px 0 var(--ink); }
+.sr-tab small { font-weight: 400; opacity: .75; }
+.sr-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+.sr-cam { position: relative; border: 4px solid var(--ink); border-radius: 22px; overflow: hidden; background: #222; aspect-ratio: 3 / 4; max-height: 62vh; justify-self: center; width: 100%; max-width: 420px; }
+.sr-cam.on { border-color: var(--sauce); box-shadow: 0 0 0 5px rgba(217,65,43,.35); }
+.sr-live, .sr-clip { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sr-live { transform: scaleX(-1); }
+.sr-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-size: 120px; color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; background: rgba(0,0,0,.25); }
+.sr-rec { position: absolute; top: 10px; left: 10px; background: var(--sauce); color: #fff; font-weight: 700; border-radius: 999px; padding: 4px 12px; font-size: 16px; }
+.sr-side { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.sr-word { display: grid; justify-items: center; gap: 4px; }
+.sr-word .em { font-size: 54px; line-height: 1; }
+.sr-word b { font-family: var(--display); font-weight: 400; font-size: clamp(38px, 5vw, 60px); line-height: 1; }
+.sr-word i { font-style: normal; color: var(--basil); font-weight: 700; }
+.sr-how { margin: 0; color: var(--ink-soft); font-size: 15px; max-width: 40ch; }
+.sr-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.sr-big { width: 150px; height: 150px; border-radius: 50%; border: 5px solid var(--ink); background: var(--sauce); color: #fff; box-shadow: 0 7px 0 var(--ink); font-family: var(--display); font-size: 24px; display: grid; place-items: center; align-content: center; gap: 6px; }
+.sr-big .dot { width: 38px; height: 38px; border-radius: 50%; background: #fff; }
+.sr-big.stop { background: var(--ink); } .sr-big.stop .dot { border-radius: 7px; background: var(--sauce); }
+.sr-big:disabled { opacity: .6; }
+.sr-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.sr-chip { border: 2px solid var(--plate-rim); border-radius: 999px; background: var(--plate); padding: 4px 10px; font-size: 14px; font-weight: 700; }
+.sr-chip.done { border-color: var(--basil); background: #e3f4e5; }
+.sr-chip.on { border-color: var(--ink); background: var(--pasta); }
+.sr-tipbox ul { margin: 0; padding-left: 20px; font-size: 15px; }
+
 @media (max-width: 600px) {
   .app { padding-block: 8px 20px; gap: 10px; }
   .bar { gap: 8px; flex-wrap: nowrap; }
@@ -720,6 +750,8 @@ label.big-btn { cursor: pointer; }
   .world-btn .chip-lg { display: none; }
   .world-btn { font-size: 16px; } .world-btn .em { font-size: 30px; }
   .books { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sr-tabs { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 4px; } .sr-tab { flex: none; font-size: 14px; padding: 6px 10px; }
+  .sr-main { grid-template-columns: 1fr; gap: 8px; } .sr-cam { max-height: 36vh; max-width: 210px; } .sr-word b { font-size: 34px; } .sr-side { gap: 8px; } .sr-big { width: 120px; height: 120px; font-size: 20px; } .sr-word .em { font-size: 40px; } .sr-how { display: none; }
   .sp-stage { min-height: 22vh; }
   .day-path.mini { padding: 4px 8px; }
   .day-path.mini span { width: 28px; height: 28px; } .day-path.mini span .em { font-size: 15px; } .day-path.mini em { max-width: 14px; min-width: 3px; }
@@ -771,6 +803,7 @@ label.big-btn { cursor: pointer; }
   .lt-turn { font-size: 14px; }
   .gu-tip { font-size: 12px; padding: 3px 10px; }
   .books { grid-template-columns: repeat(4, minmax(0, 1fr)); } .book { aspect-ratio: 4 / 3; padding: 6px 8px 6px 18px; } .book .em { font-size: 9vh; }
+  .sr-cam { max-height: 70vh; aspect-ratio: 3 / 4; width: auto; height: 70vh; } .sr-big { width: 26vh; height: 26vh; font-size: 18px; } .sr-how { display: none; } .sr-tab { padding: 4px 10px; font-size: 14px; }
   .sp-stage { min-height: 30vh; } .sp-book { width: 34vh; } .sp-book .em { font-size: 20vh; } .sp-video { max-height: 44vh; }
   .fam-photo img { width: 20vh; } .fam-photo.big img { width: 42vh; }
   .day-path span { width: 36px; height: 36px; }
@@ -947,7 +980,8 @@ label.big-btn { cursor: pointer; }
     </div>
     <div>
       <h3>Family videos</h3>
-      <p class="gu-note">Add short clips of Mom signing. Name the files after the word (more.mov, thank you.mov, letter K.mov, number 3.mov) and add them all at once, or tap a word to add just that one. Videos stay on this device.</p>
+      <p class="gu-note">Mom signing each word. Easiest: tap <b>Record signs</b> and Tony walks you through one word at a time, saving each video straight into the app on this device. You can also add video files people send you (named after the word: more.mov, letter K.mov, number 3.mov).</p>
+      <div class="row" style="justify-content:flex-start;margin-top:8px"><button class="small-btn go" id="recSigns" type="button">🎥 Record signs</button></div>
       <div class="row" style="justify-content:flex-start;margin-top:8px">
         <label class="small-btn" for="bulkVid" style="cursor:pointer">Add videos…</label>
         <input type="file" id="bulkVid" accept="video/*" multiple hidden>
@@ -3208,6 +3242,155 @@ const TONY_STORIES = [];</script>
     return sc;
   })();
 
+  // ---------- Sign recorder (for Mom): one word at a time, saved straight into Tony ----------
+  // Opens from Grown-ups ("Record signs") or the link .../tony/#signs. Each kept clip becomes the
+  // video Tony shows for that sign, letter or number on this device; "Send copies" shares them as files.
+  const SIGN_LISTS = [
+    { id: 'l1', name: 'Signs 1', items: ['more', 'milk', 'eat', 'drink', 'all done', 'please', 'thank you', 'help', 'mom', 'dad'] },
+    { id: 'l2', name: 'Signs 2', items: ['water', 'hungry', 'hello', 'bye', 'yes', 'no', 'stop', 'baby', 'friend', 'I love you'] },
+    { id: 'l3', name: 'Signs 3', items: ['happy', 'sad', 'hurt', 'sleep', 'play', 'ball', 'book', 'car', 'dog', 'cat', 'shoes', 'bath', 'bed', 'potty'] },
+    { id: 'abc', name: 'Letters', items: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('') },
+    { id: '123', name: 'Numbers', items: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] },
+  ];
+  const recKey = (list, it) => (list.id === 'abc' ? 'letter:' + it : list.id === '123' ? 'number:' + it : 'sign:' + it);
+  const recFile = (list, it) => (list.id === 'abc' ? 'letter ' + it : list.id === '123' ? 'number ' + it : it);
+  screens.signrec = (() => {
+    let li = 0, ii = 0, stream = null, rec = null, chunks = [], clip = null, timer = 0, state = 'idle', tok = 0;
+    const MIMES = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+    const mime = () => (window.MediaRecorder && MediaRecorder.isTypeSupported ? MIMES.find(t => MediaRecorder.isTypeSupported(t)) || '' : '');
+    const sc = {
+      title: 'Record signs', icon: '🎥', hid: null,
+      enter(el) { tok++; fresh(); stopSong(); Ears.close(); caption('Recording signs for Kade 🎥'); render(el); startCam(); },
+      leave() { tok++; stopAll(); },
+      busy: () => state !== 'idle',
+      onTony() { return true; },
+      key(e) { if (e.key === ' ' || e.key === 'Enter') { $('#srMain')?.click(); return true; } return true; },
+    };
+    const L = () => SIGN_LISTS[li];
+    const item = () => L().items[ii];
+    const has = (l, it) => Media.has(recKey(l, it));
+    function stopAll() {
+      clearInterval(timer); try { if (rec && rec.state === 'recording') rec.stop(); } catch {}
+      try { stream && stream.getTracks().forEach(t => t.stop()); } catch {} stream = null; state = 'idle';
+    }
+    async function startCam() {
+      const my = tok, v = $('#srLive'), msg = $('#srMsg');
+      if (!navigator.mediaDevices || !window.MediaRecorder) { msg.textContent = "This browser can't record video here. Try Safari on an iPhone or Chrome on the laptop."; return; }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 1280 } }, audio: false });
+        if (my !== tok) { stream.getTracks().forEach(t => t.stop()); return; }
+        v.srcObject = stream; v.play().catch(() => {});
+        msg.textContent = '';
+      } catch { msg.textContent = 'Please allow the camera (it asks once), then reopen Record signs.'; }
+    }
+    function render(el) {
+      el = el || screenEl;
+      el.innerHTML = `<div class="panel sr">
+        <div class="sr-tabs">${SIGN_LISTS.map((l, k) => `<button class="sr-tab${k === li ? ' on' : ''}" data-l="${k}" type="button">${l.name} <small>${l.items.filter(it => has(l, it)).length}/${l.items.length}</small></button>`).join('')}</div>
+        <div class="sr-main">
+          <div class="sr-cam"><video id="srLive" class="sr-live" playsinline muted autoplay></video><video id="srClip" class="sr-clip" playsinline muted loop hidden></video><div class="sr-count" id="srCount" hidden></div><div class="sr-rec" id="srRecDot" hidden>● REC <span id="srTime">0</span>s</div></div>
+          <div class="sr-side">
+            <div class="sr-word" id="srWord"></div>
+            <p class="sr-how" id="srHow"></p>
+            <div class="sr-btns" id="srBtns"></div>
+            <p class="gu-note" id="srMsg">Starting the camera…</p>
+          </div>
+        </div>
+        <div class="sr-chips" id="srChips"></div>
+        <div class="row"><button class="small-btn" id="srShare" type="button">📤 Send copies of these to Jon</button><button class="small-btn" id="srTips" type="button">💡 Filming tips</button><button class="small-btn" id="srDone" type="button">✓ Done</button></div>
+        <div class="sr-tipbox" id="srTipBox" hidden><ul>
+          <li>Prop the phone up, standing tall, at chest height. Frame yourself from the top of your head to your waist.</li>
+          <li>Plain wall behind you, light in front of you (face a window).</li>
+          <li>Start and end each clip with your hands down. Sign clearly at a little-kid pace, two times, and hold the last shape for a beat.</li>
+          <li>Mouth the word with a big, happy face. Kade will copy your expression too.</li>
+          <li>Letters and numbers: one per clip, hold the handshape steady.</li>
+        </ul></div>
+      </div>`;
+      $$('.sr-tab', el).forEach(b => b.addEventListener('click', () => { if (state === 'recording' || state === 'count') return; li = +b.dataset.l; ii = firstMissing(); showItem(); }));
+      $('#srShare', el).addEventListener('click', share);
+      $('#srTips', el).addEventListener('click', () => { const t = $('#srTipBox'); t.hidden = !t.hidden; });
+      $('#srDone', el).addEventListener('click', () => { sfx.tap(); go('home'); });
+      if (stream) { const v = $('#srLive', el); v.srcObject = stream; v.play().catch(() => {}); }
+      showItem();
+    }
+    function firstMissing() { const k = L().items.findIndex(it => !has(L(), it)); return k < 0 ? 0 : k; }
+    function showItem() {
+      state = 'idle'; clip = null;
+      const l = L(), it = item(), sg = C.signs.find(x => x.w === it);
+      $$('.sr-tab').forEach((b, k) => { b.classList.toggle('on', k === li); b.querySelector('small').textContent = `${l === SIGN_LISTS[k] ? l.items.filter(x => has(l, x)).length : SIGN_LISTS[k].items.filter(x => has(SIGN_LISTS[k], x)).length}/${SIGN_LISTS[k].items.length}`; });
+      $('#srWord').innerHTML = `${sg ? `<span class="em">${sg.p}</span>` : ''}<b>${esc(l.id === 'abc' ? 'Letter ' + it : l.id === '123' ? 'Number ' + it : it)}</b>${has(l, it) ? '<i>✓ recorded</i>' : ''}`;
+      $('#srHow').textContent = sg ? sg.how : '';
+      $('#srChips').innerHTML = l.items.map((x, k) => `<button class="sr-chip${k === ii ? ' on' : ''}${has(l, x) ? ' done' : ''}" data-i="${k}" type="button">${has(l, x) ? '✓ ' : ''}${esc(x)}</button>`).join('');
+      $$('.sr-chip').forEach(b => b.addEventListener('click', () => { if (state === 'recording' || state === 'count') return; ii = +b.dataset.i; showItem(); }));
+      const live = $('#srLive'), cv = $('#srClip'); live.hidden = false; cv.hidden = true; cv.removeAttribute('src');
+      $('#srBtns').innerHTML = `<button class="sr-big" id="srMain" type="button"><span class="dot"></span>${has(l, it) ? 'Record again' : 'Record'}</button>`;
+      $('#srMain').addEventListener('click', countdown);
+    }
+    async function countdown() {
+      if (!stream) { startCam(); return; }
+      if (state !== 'idle') return;
+      state = 'count'; const my = tok, c = $('#srCount'); $('#srMain').disabled = true;
+      for (const n of [3, 2, 1]) { if (my !== tok) return; c.hidden = false; c.textContent = n; restartAnim(c, 'pop-in'); sfx.tap(); await sleep(800); }
+      c.hidden = true; if (my !== tok) return;
+      record();
+    }
+    function record() {
+      const mt = mime(); chunks = [];
+      try { rec = new MediaRecorder(stream, mt ? { mimeType: mt } : undefined); } catch { $('#srMsg').textContent = "Recording didn't start. Try again."; state = 'idle'; showItem(); return; }
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = review;
+      rec.start(500); state = 'recording'; sfx.ding();
+      const t0 = Date.now(), dot = $('#srRecDot'); dot.hidden = false; $('.sr-cam').classList.add('on');
+      $('#srBtns').innerHTML = `<button class="sr-big stop" id="srMain" type="button"><span class="dot"></span>Stop</button>`;
+      $('#srMain').addEventListener('click', () => { if (rec && rec.state === 'recording') rec.stop(); });
+      timer = setInterval(() => { const s0 = (Date.now() - t0) / 1000; $('#srTime').textContent = Math.floor(s0); if (s0 >= 8 && rec.state === 'recording') rec.stop(); }, 200);
+    }
+    function review() {
+      clearInterval(timer); $('#srRecDot').hidden = true; $('.sr-cam').classList.remove('on');
+      state = 'review';
+      clip = new Blob(chunks, { type: (rec && rec.mimeType) || mime() || 'video/webm' });
+      const cv = $('#srClip'); cv.src = URL.createObjectURL(clip); cv.hidden = false; $('#srLive').hidden = true; cv.play().catch(() => {});
+      $('#srBtns').innerHTML = `<button class="big-btn go" id="srKeep" type="button">✓ Keep, next word</button><button class="big-btn" id="srRedo" type="button">↻ Redo</button>`;
+      $('#srKeep').addEventListener('click', keep);
+      $('#srRedo').addEventListener('click', () => { sfx.tap(); showItem(); });
+      $('#srMsg').textContent = 'Watch it back. Keep it, or redo.';
+    }
+    async function keep() {
+      if (!clip) return;
+      const l = L(), it = item();
+      $('#srKeep').disabled = true;
+      await Media.put(recKey(l, it), clip);
+      sfx.sparkle(); sparkles($('.sr-cam'), 10);
+      $('#srMsg').textContent = `Saved! Tony will show this for "${it}".`;
+      const left = l.items.findIndex((x, k) => k > ii && !has(l, x));
+      const any = l.items.findIndex(x => !has(l, x));
+      if (left >= 0) ii = left; else if (any >= 0) ii = any;
+      else { $('#srMsg').textContent = `All ${l.items.length} done in ${l.name}! Tap "Send copies" so Jon gets them too.`; }
+      showItem();
+    }
+    async function share() {
+      const l = L(), ks = l.items.filter(it => has(l, it));
+      if (!ks.length) { $('#srMsg').textContent = 'Record a few first.'; return; }
+      $('#srMsg').textContent = 'Getting the videos ready…';
+      const files = [];
+      for (const it of ks) {
+        const k = recKey(l, it), t = Media.type(k) || 'video/mp4';
+        const b = await (await fetch(Media.url(k))).blob();
+        files.push(new File([b], `sign - ${recFile(l, it)}.${t.includes('mp4') ? 'mp4' : t.includes('quicktime') ? 'mov' : 'webm'}`, { type: t }));
+      }
+      if (navigator.canShare && navigator.canShare({ files })) {
+        for (let k = 0; k < files.length; k += 10) {
+          const part = files.slice(k, k + 10);
+          try { await navigator.share({ files: part, title: 'Signs for Kade' }); } catch (e) { if (e && e.name === 'AbortError') { $('#srMsg').textContent = 'Sharing cancelled.'; return; } }
+        }
+        $('#srMsg').textContent = 'Sent! Thank you. 💛';
+      } else {
+        $('#srMsg').innerHTML = 'This browser can\'t share files. Save them here, then send them to Jon: ' + files.map(f => `<a href="${URL.createObjectURL(f)}" download="${esc(f.name)}">${esc(f.name)}</a>`).join(' · ');
+      }
+    }
+    return sc;
+  })();
+
   // ---------- daily play limit (Grown-ups) ----------
   // When today's play time passes the limit, Tony goes to sleep until tomorrow morning.
   function overLimit() {
@@ -3257,7 +3440,7 @@ const TONY_STORIES = [];</script>
   function idleReset() { lastAct = Date.now(); nudged = false; }
   document.addEventListener('pointerdown', () => { idleReset(); resume(); }, true);
   setInterval(() => {
-    if (nudged || !rewardEl.hidden || !guPanel.hidden || song || cur || curName === 'nap' || curName === 'circle' || curName === 'stories') return;
+    if (nudged || !rewardEl.hidden || !guPanel.hidden || song || cur || curName === 'nap' || curName === 'circle' || curName === 'stories' || curName === 'signrec') return;
     const idle = Date.now() - lastAct;
     if (curName !== 'home' && current && current.repeat && idle > 14000 && !['abcsong', 'countsong', 'freeze', 'garden', 'day'].includes(curName)) { nudged = true; current.repeat(); }
     else if (idle > 60000) { nudged = true; say(pick(['idle_0', 'idle_1'])); }
@@ -3401,6 +3584,7 @@ const TONY_STORIES = [];</script>
     $('#stTitle').value = ''; $('#stMsg').textContent = `Saved "${t}". It's in Stories on the home screen.`; renderStories();
   });
   $('#clearSnaps').addEventListener('click', async () => { await Media.clear(k => k.startsWith('snap:')); renderPhotos(); });
+  $('#recSigns').addEventListener('click', () => { guPanel.hidden = true; go('signrec'); });
   $('#bulkVid').addEventListener('change', async e => {
     const files = [...e.target.files]; let ok = 0; const miss = [];
     for (const f of files) { const k = keyForFile(f.name); if (k) { await Media.put(k, f); ok++; } else miss.push(f.name); }
@@ -3474,7 +3658,7 @@ const TONY_STORIES = [];</script>
 
   // boot
   renderStars(); renderCount(); setHat(S.hat);
-  go(S.napUntil > Date.now() ? 'nap' : 'home');
+  go(location.hash === '#signs' ? 'signrec' : S.napUntil > Date.now() ? 'nap' : 'home');
   // family videos bundled into this copy of the app
   (typeof TONY_FAMILY !== 'undefined' ? TONY_FAMILY : []).forEach((v, i) => {
     try { Media.addMem('family:' + v.label + '|builtin-' + i, new Blob([b64buf(v.data)], { type: 'video/mp4' })); } catch {}
@@ -3483,7 +3667,7 @@ const TONY_STORIES = [];</script>
     try { Media.addMem('story:' + v.title + '|' + v.reader + '|builtin-' + i, new Blob([b64buf(v.data)], { type: v.type })); } catch {}
   });
   Media.init();
-  caption('Hi Kade! Tap me!');
+  if (curName === 'home') caption('Hi Kade! Tap me!');
   setTimeout(() => { ctx(); Object.keys(AUD).forEach(loadClip); }, 400);
   window.__tony = { go, S, screens, Media, maybeSurprise: () => { lastSur = 0; return maybeSurprise(); } };
 })();
