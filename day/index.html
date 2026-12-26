@@ -90,6 +90,8 @@ textarea{resize:vertical;min-height:110px;display:block}.main{background:var(--s
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}.mg b{font-size:13px;color:var(--soft);text-align:center;padding-bottom:2px}
 .mg div{min-height:64px;border-radius:12px;background:var(--wash);padding:6px 3px;font-size:14px;text-align:center;overflow:hidden}.mg .out{background:none}.mg .tod{outline:2px solid var(--sea);outline-offset:-2px;font-weight:600}
 .mg .hol{background:light-dark(#ffd9c7,#5a3a34)}.mg span{display:block;font-size:19px;line-height:1.25}.mg small{display:block;font-size:11px;line-height:1.15;margin-top:2px}
+.card #m-day h3{margin-top:18px}
+.mg i{display:block;font-style:normal;color:var(--sea);font-size:16px;line-height:.9;letter-spacing:1px}.mg [role=button]{cursor:pointer}.mg .sel{background:var(--sea);color:light-dark(#fff,#0d2229)}.mg .sel i{color:inherit}
 .mb{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--wash);color:var(--sea);font-size:24px;line-height:1}.mh h2{flex:1;text-align:center;margin:0}
 #kid{margin-top:16px;padding:16px 18px;border-radius:18px;background:var(--wash)}#kid b{color:var(--sea);font-size:15px}#kid p{font-size:17px;margin:2px 0 10px}#kid .btn{background:var(--card)}
 .lk{display:inline-grid;place-items:center;text-decoration:none;margin-top:14px}.wide{margin-top:18px}.row{display:flex;gap:10px;align-items:center}.row>input{flex:1}
@@ -113,7 +115,7 @@ a:hover b{text-decoration:underline}
 <p id="note" role="status" hidden></p>
 <div class="view" id="v-today">
 <div class="cards">
- <section class="card"><h2>Calendar</h2><div id="hol"></div><p class="quiet">Your personal and business calendars will show here once Google is connected.</p><a class="btn lk" href="https://calendar.google.com/" target="_blank" rel="noopener">Open Google Calendar</a></section>
+ <section class="card"><h2>Calendar</h2><div id="hol"></div><div id="cal"></div></section>
  <style>
  .now{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}.now .t{font:400 72px/.9 "Gilda Display",Georgia,serif}
  .now p{line-height:1.35}dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
@@ -128,7 +130,7 @@ a:hover b{text-decoration:underline}
  .seg{display:flex;gap:6px;margin-bottom:10px}.seg button{min-height:44px;padding:6px 16px;border:0;border-radius:22px;background:none;color:var(--soft);font-weight:500}.seg button[aria-pressed=true]{background:var(--wash);color:var(--sea);font-weight:600}
  </style>
  <section class="card" id="mailcard"><h2>Unread email</h2>
-  <p class="quiet">Your personal and business inboxes will show here once Google is connected.</p><a class="btn lk" href="https://mail.google.com/" target="_blank" rel="noopener">Open Gmail</a></section>
+  <div id="mail"></div></section>
 </div>
 <section class="card wide"><h2>To-do</h2>
  <form id="tform" class="row"><input type="text" id="t-new" maxlength="500" placeholder="Add something to do" aria-label="Add something to do" autocomplete="off"><button class="btn main">Add</button></form>
@@ -141,7 +143,7 @@ a:hover b{text-decoration:underline}
 <div class="view" id="v-month" hidden><section class="card">
  <div class="row mh"><button class="mb" id="m-prev" aria-label="Previous month">‹</button><h2 id="m-title"></h2><button class="mb" id="m-next" aria-label="Next month">›</button></div>
  <div class="mg" id="m-grid"></div><h3>Holidays</h3><div id="m-list"></div>
- <p class="quiet" style="margin-top:16px">Your Google calendar will show here once it’s connected.</p></section></div>
+ <div id="m-day"></div><p class="quiet" id="m-note" style="margin-top:16px">Your Google calendar will show here once it’s connected in Settings.</p></section></div>
 
 <div class="view" id="v-fitness" hidden><div class="two">
 <section class="card"><h2>Log a workout</h2><form id="fform"><div class="fg">
@@ -188,6 +190,9 @@ dialog h2{font-size:28px;margin-bottom:8px}.f{display:block;margin-top:16px;font
 <div id="pres" class="quiet" role="status"></div>
 <label class="sw">Daily quote<input type="checkbox" id="tq"></label>
 <label class="sw">Daily fun fact<input type="checkbox" id="tf"></label>
+<p class="f">Google calendar and email</p><div id="glist"></div>
+<div class="row" style="margin-top:8px"><input type="text" id="gurl" placeholder="Paste a connection link" aria-label="Connection link" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="button" id="gadd">Add</button></div><p class="st" id="gst" role="status"></p>
+<p class="quiet">To get a link, open jon-9782.github.io/tony/day/google.html on a computer.</p>
 <p class="f">Backup</p><p class="quiet">Everything is saved only on this phone. Save a backup now and then. Journal entries stay locked inside it.</p>
 <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" id="bk">Save a backup</button><label class="btn" style="display:grid;place-items:center">Restore<input type="file" id="rs" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div><p class="st" id="bst" role="status"></p>
 <button class="btn" id="done" style="width:100%;margin-top:14px">Done</button>
@@ -263,10 +268,52 @@ function grid(box,y,m,fill){const k=[...'SMTWTFS'].map(c=>el('b','',c)),n=new Da
  for(let d=1;d<=n;d++){const dt=iso(new Date(y,m,d)),c=el('div',dt===t?'tod':'',d);fill(c,dt);k.push(c)}box.replaceChildren(...k)}
 const NOW=new Date(),MV={y:NOW.getFullYear(),m:NOW.getMonth()},FV={...MV};
 const step=(V,n,draw)=>()=>{const d=new Date(V.y,V.m+n,1);V.y=d.getFullYear();V.m=d.getMonth();draw()};
-function drawMonth(){const H=hol(MV.y),list=[];$('m-title').textContent=mname(MV.y,MV.m);
- grid($('m-grid'),MV.y,MV.m,(c,d)=>{if(H[d]){c.classList.add('hol');c.title=H[d];c.append(el('small','',H[d]));list.push(d)}});
+/* ---- Google calendar and email, through a private link to the person's own Apps Script ---- */
+const GK=SK+':g',G={ev:{},mail:{},at:0,bad:{}};try{const o=JSON.parse(localStorage.getItem(GK)||'{}');Object.assign(G,{ev:o.ev||{},mail:o.mail||{},at:o.at||0})}catch{}
+const gsave=()=>{try{localStorage.setItem(GK,JSON.stringify({ev:G.ev,mail:G.mail,at:G.at}))}catch{}},gcons=()=>S.g||[];
+const gfetch=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(30000)});if(!r.ok)throw 0;return r.json()};
+const gget=async(c,a,b,mail)=>{const o=await gfetch(c.u+'&from='+encodeURIComponent(a.toISOString())+'&to='+encodeURIComponent(b.toISOString())+(mail?'&mail=1':''));if(!o.ok||!Array.isArray(o.events))throw{denied:1};return o};
+const inRange=(e,a,b)=>e.a?e.s<iso(b)&&e.e>iso(a):new Date(e.s)<b&&new Date(e.e)>a,evTime=e=>e.a?new Date(e.s+'T00:00:00'):new Date(e.s);
+let grun=0;
+async function gload(monthOnly){const cs=gcons(),me=++grun;if(!cs.length)return drawG();
+ const a=new Date(MV.y,MV.m,1),b=new Date(MV.y,MV.m+1,1);
+ await Promise.all(cs.map(async c=>{try{
+  const [m,t]=await Promise.all([gget(c,a,b,0),monthOnly?null:gget(c,plus(0),plus(2),1)]);if(me!==grun)return;
+  const ev=monthOnly?(G.ev[c.u]||[]).filter(e=>!inRange(e,a,b)):[],seen=new Set(ev.map(e=>e.t+'|'+e.s));
+  for(const x of [...m.events,...(t?t.events:[])]){const k=x.t+'|'+x.s;if(!seen.has(k)){seen.add(k);ev.push({t:String(x.t||''),s:String(x.s),e:String(x.e),a:!!x.a,c:String(x.c||''),l:String(x.l||'')})}}
+  G.ev[c.u]=ev;if(t)G.mail[c.u]=(t.threads||[]).slice(0,20);delete G.bad[c.u]}catch(x){G.bad[c.u]=x?.denied?'denied':'net'}}));
+ if(me!==grun)return;G.at=Date.now();gsave();drawG()}
+const gall=()=>{const seen=new Set(),o=[];for(const c of gcons())for(const e of G.ev[c.u]||[]){const k=e.t+'|'+e.s;if(!seen.has(k)){seen.add(k);o.push(e)}}return o};
+const dayList=a=>{const b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);return gall().filter(e=>inRange(e,a,b)).sort((x,y)=>y.a-x.a||evTime(x)-evTime(y))};
+function evRow(e,a){const now=new Date(),st=evTime(e),f=e.a?null:new Date(e.e),on=!e.a&&st<=now&&f>now,row=el('div','ev'+(on?' now':!e.a&&f<=now?' past':'')),m=el('div');
+ m.append(el('b','',e.t||'(No title)'));const sub=[e.a?'':'until '+clock(f),/^https?:/.test(e.l)?'Online':e.l,e.c].filter(Boolean).join(', ');if(sub)m.append(el('small','',sub));
+ row.append(el('time','',e.a?'All day':on?'Now':st<a?'Continues':clock(st)),m);return row}
+const lk=(u,t)=>{const a=link(u,'btn lk');a.textContent=t;return a};
+function drawG(){const cs=gcons(),cal=[],mail=[];
+ if(!cs.length){cal.push(quiet('Connect Google in Settings to see your calendar here.'),lk('https://calendar.google.com/','Open Google Calendar'));mail.push(quiet('Connect Google in Settings to see your unread email here.'),lk('https://mail.google.com/','Open Gmail'))}
+ else{[['Today',0],['Tomorrow',1]].forEach(([t,n])=>{const a=plus(n),l=dayList(a);cal.push(el('h3','',t+', '+a.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})));
+   if(!l.length)cal.push(quiet(n?'Nothing planned yet.':'Nothing on the calendar. Enjoy the space.'));for(const e of l)cal.push(evRow(e,a))});
+  for(const c of cs){const th=G.mail[c.u]||[];if(cs.length>1)mail.push(el('h3','',c.email||'Google account'));
+   if(G.bad[c.u]==='denied')mail.push(quiet('This connection stopped working. Remove it in Settings and add it again.'));else if(!th.length)mail.push(quiet('All caught up. Nothing unread.'));
+   for(const x of th){const d=new Date(x.d),a=link('https://mail.google.com/mail/?authuser='+encodeURIComponent(c.email||'')+'#inbox/'+encodeURIComponent(x.id||''),'mail'),h=el('div','r');
+    h.append(el('b','',String(x.f||'').replace(/\s*<[^>]*>\s*$/,'').replace(/^"|"$/g,'')||'Unknown sender'),el('time','',iso(d)===iso(new Date())?clock(d):d.toLocaleDateString([],{month:'short',day:'numeric'})));a.append(h,el('span','',x.s||'(No subject)'));mail.push(a)}}
+  const note=(Object.values(G.bad).includes('net')?'Couldn’t reach Google just now. ':'')+(G.at?'Updated '+clock(new Date(G.at)):'');cal.push(el('p','stamp',note));mail.push(el('p','stamp',note))}
+ $('cal').replaceChildren(...cal);$('mail').replaceChildren(...mail);$('m-note').hidden=!!cs.length;drawMonth()}
+function drawGset(){$('glist').replaceChildren(...gcons().map(c=>{const w=el('div','item');w.append(el('span','',c.email||'Google account'),twice(xbtn('Remove','Remove '+(c.email||'connection')),()=>{S.g=gcons().filter(x=>x!==c);delete G.ev[c.u];delete G.mail[c.u];delete G.bad[c.u];save();gsave();drawGset();drawG()}));return w}))}
+$('gadd').onclick=async()=>{const u=$('gurl').value.trim();
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=[\w-]{16,80}$/.test(u))return say('gst','That doesn’t look like a My Day connection link. Copy the whole link from the setup page.');
+ if(gcons().some(c=>c.u===u))return say('gst','That one is already connected.');say('gst','Checking…');
+ try{const o=await gget({u},plus(0),plus(2),0);S.g=[...gcons(),{u,email:String(o.email||'')}];save();$('gurl').value='';say('gst','Connected'+(o.email?' '+o.email:'')+'.');drawGset();gload()}
+ catch{say('gst','That link didn’t work. Check that the web app’s access is set to Anyone, then try again.')}};
+function drawMonth(){const H=hol(MV.y),list=[],t=iso(new Date());$('m-title').textContent=mname(MV.y,MV.m);
+ if(!MV.sel&&MV.y===+t.slice(0,4)&&MV.m===+t.slice(5,7)-1)MV.sel=t;
+ grid($('m-grid'),MV.y,MV.m,(c,d)=>{if(H[d]){c.classList.add('hol');c.title=H[d];c.append(el('small','',H[d]));list.push(d)}
+  const n=dayList(new Date(d+'T00:00:00')).length;if(n)c.append(el('i','','•'.repeat(Math.min(n,3))));
+  if(gcons().length){c.tabIndex=0;c.setAttribute('role','button');c.onclick=()=>{MV.sel=d;drawMonth()};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();MV.sel=d;drawMonth()}};if(MV.sel===d)c.classList.add('sel')}});
+ const day=[];if(gcons().length&&MV.sel){const a=new Date(MV.sel+'T00:00:00'),l=dayList(a);day.push(el('h3','',a.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})));
+  if(!l.length)day.push(quiet('Nothing planned.'));for(const e of l)day.push(evRow(e,a))}$('m-day').replaceChildren(...day);
  $('m-list').replaceChildren(...list.length?list.map(d=>{const w=el('div','item');w.append(el('span','',H[d]),el('time','quiet',new Date(d+'T00:00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})));return w}):[quiet('No holidays this month.')])}
-$('m-prev').onclick=step(MV,-1,drawMonth);$('m-next').onclick=step(MV,1,drawMonth);
+$('m-prev').onclick=step(MV,-1,()=>{MV.sel=null;drawMonth();gload(true)});$('m-next').onclick=step(MV,1,()=>{MV.sel=null;drawMonth();gload(true)});
 function face(){
  const d=new Date(),h=d.getHours();
  $('hi').textContent=(h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(S.name?', '+S.name:'');
@@ -319,8 +366,8 @@ async function start(){
   drawWx();const p=el('p','stamp'),l=link('https://open-meteo.com/','');l.textContent='Open-Meteo';l.style.color='inherit';p.append('Weather by ',l,n.status==='fulfilled'?', alerts by the National Weather Service':', alerts unavailable right now');$('wx').append(p);
  }catch{if(me!==wrun||W.cur)return;const b=el('button','btn','Try again');b.onclick=start;const w=el('div','quiet');w.append(quiet('The weather didn’t load. Check your connection.'),b);$('wx').replaceChildren(w)}
 }
-$('refresh').onclick=start;
-$('open').onclick=()=>{$('name').value=S.name;$('kidn').value=S.kid||'';$('place').value=S.place;$('tq').checked=S.quote;$('tf').checked=S.fact;$('pres').replaceChildren();$('dlg').showModal()};
+$('refresh').onclick=()=>{start();gload()};
+$('open').onclick=()=>{drawGset();say('gst');$('name').value=S.name;$('kidn').value=S.kid||'';$('place').value=S.place;$('tq').checked=S.quote;$('tf').checked=S.fact;$('pres').replaceChildren();$('dlg').showModal()};
 $('done').onclick=()=>$('dlg').close();
 $('name').oninput=e=>{S.name=e.target.value.trim();save();face()};
 $('kidn').oninput=e=>{S.kid=e.target.value.trim();save();face()};
@@ -337,7 +384,7 @@ $('pform').onsubmit=async e=>{
 };
 setInterval(()=>{face();if(iso(new Date())!==day){day=iso(new Date());start()}},6e4);
 face();
-start();setInterval(()=>{if(!document.hidden)start()},9e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){face();start()}});
+start();drawG();gload();setInterval(()=>{if(!document.hidden)start()},9e5);setInterval(()=>{if(!document.hidden)gload()},3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){face();start();gload()}});
 
 /* ---- sections ---- */
 const VIEWS=['today','month','fitness','journal','ideas'];

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connect Google to My Day</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e3f0ed,#0d2229);--card:light-dark(#fbfefd,#15323a);--ink:light-dark(#17363d,#e4f1ef);--soft:light-dark(#4b686d,#a5c1c2);--sea:light-dark(#1b6b7a,#86cfd0);--wash:light-dark(#e7f3f1,#1c3f48)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:32px 20px 64px}h1{font:400 38px/1.1 Georgia,serif;margin:0 0 8px}h2{font-size:20px;margin:0 0 8px}
+section{background:var(--card);border-radius:22px;padding:22px 24px;margin-top:16px}p{margin:0 0 10px}li+li{margin-top:6px}ol,ul{margin:0;padding-left:22px}
+pre{background:var(--wash);border-radius:14px;padding:14px;font:13px/1.45 ui-monospace,monospace;overflow:auto;max-height:240px;margin:12px 0}
+button{min-height:44px;padding:8px 20px;border:0;border-radius:22px;background:var(--sea);color:light-dark(#fff,#0d2229);font:600 16px system-ui,sans-serif;cursor:pointer}
+input{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--soft);border-radius:14px;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;margin:8px 0}
+#link{overflow-wrap:anywhere;background:var(--wash);border-radius:14px;padding:14px;font:14px/1.45 ui-monospace,monospace;margin:10px 0}.q{color:var(--soft);font-size:15px}[hidden]{display:none}
+:focus-visible{outline:3px solid #b34a30;outline-offset:2px}
+</style>
+</head>
+<body><main>
+<h1>Connect Google to My Day</h1>
+<p>Do this on a computer, once for each Google account. It takes about 10 minutes. The owner of the Google account should be the one who signs in and approves.</p>
+<section><h2>1. Start a script in your Google account</h2><ol><li>Sign in to Google with the account you want to connect.</li><li>Open <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> and start a <b>New project</b>.</li><li>Click the name “Untitled project” at the top and rename it <b>My Day</b>.</li></ol></section>
+<section><h2>2. Paste this code</h2><p>Delete everything in the editor, paste this in, then click the save icon.</p><button id="cc">Copy the code</button> <span class="q" id="cs" role="status"></span><pre id="code"></pre>
+<p class="q">It only reads: your calendar events for the days the app shows, and the sender and subject of unread email. It can’t change or send anything.</p></section>
+<section><h2>3. Turn it on</h2><ol><li>Click <b>Deploy</b>, then <b>New deployment</b>.</li><li>Click the gear next to “Select type” and choose <b>Web app</b>.</li><li>Set “Execute as” to <b>Me</b> and “Who has access” to <b>Anyone</b>.</li><li>Click <b>Deploy</b>, then <b>Authorize access</b>, and pick your account.</li><li>If Google says it hasn’t verified this app, click <b>Advanced</b>, then <b>Go to My Day</b>. You see that warning because this is your own private script.</li><li>Click <b>Allow</b>. Google lists broad mail and calendar permissions because it has no narrower choice for scripts. The code above is all the script does.</li><li>Copy the <b>Web app URL</b>. It ends in /exec.</li></ol>
+<p class="q">On a work account, “Anyone” may be missing. Your Google Workspace admin can allow it.</p></section>
+<section><h2>4. Make your connection link</h2><label for="url">Paste the Web app URL here</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+<p class="q" id="us" role="status"></p><div id="out" hidden><div id="link"></div><button id="cl">Copy the connection link</button> <span class="q" id="ls" role="status"></span></div></section>
+<section><h2>5. Add it on the phone</h2><ol><li>Get the link to the phone. Texting it to yourself works.</li><li>Copy it on the phone, then open <b>My Day</b>.</li><li>Tap the sliders button at the top right to open Settings.</li><li>Under “Google calendar and email”, paste the link and tap <b>Add</b>.</li></ol>
+<p class="q">Keep the link private. Anyone who has it can see the same events and unread subjects the app shows. To turn it off, open the script, click Deploy, then Manage deployments, and archive it.</p>
+<p class="q">For a second account, sign in to that account, reload this page and repeat.</p></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+let key;try{key=sessionStorage.getItem('k')}catch{}
+if(!/^[a-f0-9]{40}$/.test(key||'')){key=[...crypto.getRandomValues(new Uint8Array(20))].map(x=>x.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem('k',key)}catch{}}
+const CODE=`/** My Day connection. Lets the My Day app read your calendar and unread email. It never changes anything. */
+const KEY = '${key}';
+
+function doGet(e) {
+  const q = (e && e.parameter) || {};
+  if (q.k !== KEY) return json({ ok: false, error: 'denied' });
+  const tz = Session.getScriptTimeZone(), day = 24 * 60 * 60 * 1000, now = new Date();
+  let from = new Date(q.from || now), to = new Date(q.to || now.getTime() + 2 * day);
+  if (isNaN(from) || isNaN(to) || to <= from) { from = now; to = new Date(now.getTime() + 2 * day); }
+  if (to - from > 45 * day) to = new Date(from.getTime() + 45 * day);
+  const events = [];
+  CalendarApp.getAllCalendars().forEach(function (cal) {
+    if (cal.isHidden() || !cal.isSelected() || /holiday@group\\.v\\.calendar\\.google\\.com$/.test(cal.getId())) return;
+    cal.getEvents(from, to).forEach(function (ev) {
+      if (ev.getMyStatus() === CalendarApp.GuestStatus.NO) return;
+      const all = ev.isAllDayEvent();
+      events.push({
+        t: ev.getTitle(), a: all,
+        s: all ? Utilities.formatDate(ev.getAllDayStartDate(), tz, 'yyyy-MM-dd') : ev.getStartTime().toISOString(),
+        e: all ? Utilities.formatDate(ev.getAllDayEndDate(), tz, 'yyyy-MM-dd') : ev.getEndTime().toISOString(),
+        c: cal.getName(), l: ev.getLocation()
+      });
+    });
+  });
+  const out = { ok: true, email: Session.getEffectiveUser().getEmail(), events: events };
+  if (q.mail === '1') {
+    out.threads = GmailApp.search('is:unread in:inbox -category:promotions -category:social', 0, 12).map(function (th) {
+      const ms = th.getMessages(), m = ms[ms.length - 1];
+      return { id: th.getId(), f: m.getFrom(), s: th.getFirstMessageSubject(), d: th.getLastMessageDate().toISOString() };
+    });
+  }
+  return json(out);
+}
+
+function json(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+`;
+$('code').textContent=CODE;
+const copy=(t,s)=>navigator.clipboard.writeText(t).then(()=>$(s).textContent='Copied.',()=>$(s).textContent='Copying didn’t work. Select the text and copy it by hand.');
+$('cc').onclick=()=>copy(CODE,'cs');
+let full='';
+$('url').oninput=()=>{const u=$('url').value.trim().split('?')[0];const ok=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
+ $('out').hidden=!ok;$('us').textContent=!u||ok?'':'That doesn’t look right yet. It should start with https://script.google.com/macros/s/ and end with /exec.';
+ if(ok){full=u+'?k='+key;$('link').textContent=full;$('ls').textContent=''}};
+$('cl').onclick=()=>copy(full,'ls');
+}
+</script>
+</body></html>
