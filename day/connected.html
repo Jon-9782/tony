@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Day</title><meta name="robots" content="noindex, nofollow"><link rel="icon" href="icon-180.png">
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;padding:calc(56px + env(safe-area-inset-top)) 24px 48px;text-align:center;color:#fff;background:linear-gradient(#3d5479,#8f5a70 70%,#a5604a);font:20px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto}img{width:104px;border-radius:24px}h1{font:400 34px/1.15 Georgia,serif;margin:18px 0 10px}p{margin:0 0 12px}
+</style>
+</head>
+<body><main><img src="icon-180.png" alt=""><h1 id="h">One moment…</h1><p id="p"></p><p id="q"></p></main>
+<script>
+{
+const M={ok:['You’re connected','Your calendar and email will show up in My Day.'],
+'ok-part':['You’re connected','One of the boxes on Google’s screen wasn’t ticked, so only part of your information will show. To add the rest, connect again and tick every box.'],
+'no-setup':['Not ready yet','Google sign-in hasn’t been switched on for My Day yet. Jon is working on it.'],
+'no-cancel':['Nothing was connected','Google sign-in was cancelled. You can try again from Settings in My Day.'],
+'no-expired':['That took a little too long','Go back to My Day, open Settings and tap Connect a Google account again.'],
+'no-boxes':['Nothing was connected','The calendar and email boxes on Google’s screen weren’t ticked. Try again and tick them.'],
+'no-many':['Too many accounts','This phone already has the most Google accounts My Day allows. Remove one in Settings first.']};
+const m=M[location.hash.slice(1)]||['That didn’t work','Go back to My Day and try again. If it keeps happening, tell Jon.'];
+document.getElementById('h').textContent=m[0];document.getElementById('p').textContent=m[1];
+document.getElementById('q').textContent='Close this page to go back to My Day. On an iPhone, tap Done at the top.';
+}
+</script>
+</body></html>

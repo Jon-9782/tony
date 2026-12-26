@@ -191,8 +191,8 @@ dialog h2{font-size:28px;margin-bottom:8px}.f{display:block;margin-top:16px;font
 <label class="sw">Daily quote<input type="checkbox" id="tq"></label>
 <label class="sw">Daily fun fact<input type="checkbox" id="tf"></label>
 <p class="f">Google calendar and email</p><div id="glist"></div>
-<div class="row" style="margin-top:8px"><input type="text" id="gurl" placeholder="Paste a connection link" aria-label="Connection link" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="button" id="gadd">Add</button></div><p class="st" id="gst" role="status"></p>
-<p class="quiet">To get a link, open jon-9782.github.io/tony/day/google.html on a computer.</p>
+<a class="btn main lk" id="gcon" target="_blank" rel="noopener" style="margin-top:8px">Connect a Google account</a><p class="st" id="gst" role="status"></p>
+<p class="quiet">Google will warn that this app isn’t verified, because it’s a private family app. Tap Advanced, then continue. It can only read your calendar and the sender and subject of your emails.</p>
 <p class="f">Backup</p><p class="quiet">Everything is saved only on this phone. Save a backup now and then. Journal entries stay locked inside it.</p>
 <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" id="bk">Save a backup</button><label class="btn" style="display:grid;place-items:center">Restore<input type="file" id="rs" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div><p class="st" id="bst" role="status"></p>
 <button class="btn" id="done" style="width:100%;margin-top:14px">Done</button>
@@ -268,22 +268,36 @@ function grid(box,y,m,fill){const k=[...'SMTWTFS'].map(c=>el('b','',c)),n=new Da
  for(let d=1;d<=n;d++){const dt=iso(new Date(y,m,d)),c=el('div',dt===t?'tod':'',d);fill(c,dt);k.push(c)}box.replaceChildren(...k)}
 const NOW=new Date(),MV={y:NOW.getFullYear(),m:NOW.getMonth()},FV={...MV};
 const step=(V,n,draw)=>()=>{const d=new Date(V.y,V.m+n,1);V.y=d.getFullYear();V.m=d.getMonth();draw()};
-/* ---- Google calendar and email, through a private link to the person's own Apps Script ---- */
-const GK=SK+':g',G={ev:{},mail:{},at:0,bad:{}};try{const o=JSON.parse(localStorage.getItem(GK)||'{}');Object.assign(G,{ev:o.ev||{},mail:o.mail||{},at:o.at||0})}catch{}
-const gsave=()=>{try{localStorage.setItem(GK,JSON.stringify({ev:G.ev,mail:G.mail,at:G.at}))}catch{}},gcons=()=>S.g||[];
+/* ---- Google calendar and email ---- */
+const GAPI='https://njfrskipnqryqsrvjydu.supabase.co/functions/v1/google',GK=SK+':g',DK=SK+':dev',G={ev:{},mail:{},acc:[],at:0,bad:{}};
+try{const o=JSON.parse(localStorage.getItem(GK)||'{}');Object.assign(G,{ev:o.ev||{},mail:o.mail||{},acc:o.acc||[],at:o.at||0})}catch{}
+const hx=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const gsave=()=>{try{localStorage.setItem(GK,JSON.stringify({ev:G.ev,mail:G.mail,acc:G.acc,at:G.at}))}catch{}};
+const gdev=()=>{let d='';try{d=localStorage.getItem(DK)||''}catch{}if(!/^[a-f0-9]{64}$/.test(d)){d=hx(crypto.getRandomValues(new Uint8Array(32)));try{localStorage.setItem(DK,d)}catch{}}return d};
+const gapi=async(path,body)=>{const r=await fetch(GAPI+path,{method:'POST',headers:{'content-type':'application/json','x-device':gdev()},body:JSON.stringify(body||{}),signal:AbortSignal.timeout?.(30000)});if(!r.ok)throw 0;return r.json()};
+// Older connections made with a private script link keep working until the same account is connected with the button.
 const gfetch=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(30000)});if(!r.ok)throw 0;return r.json()};
 const gget=async(c,a,b,mail)=>{const o=await gfetch(c.u+'&from='+encodeURIComponent(a.toISOString())+'&to='+encodeURIComponent(b.toISOString())+(mail?'&mail=1':''));if(!o.ok||!Array.isArray(o.events))throw{denied:1};return o};
+const gcons=()=>[...(S.g||[]).map(c=>({k:c.u,email:c.email,old:c})),...G.acc.map(a=>({k:'o:'+a.email,email:a.email,acc:a}))];
 const inRange=(e,a,b)=>e.a?e.s<iso(b)&&e.e>iso(a):new Date(e.s)<b&&new Date(e.e)>a,evTime=e=>e.a?new Date(e.s+'T00:00:00'):new Date(e.s);
 let grun=0;
-async function gload(monthOnly){const cs=gcons(),me=++grun;if(!cs.length)return drawG();
- const a=new Date(MV.y,MV.m,1),b=new Date(MV.y,MV.m+1,1);
- await Promise.all(cs.map(async c=>{try{
-  const [m,t]=await Promise.all([gget(c,a,b,0),monthOnly?null:gget(c,plus(0),plus(2),1)]);if(me!==grun)return;
-  const ev=monthOnly?(G.ev[c.u]||[]).filter(e=>!inRange(e,a,b)):[],seen=new Set(ev.map(e=>e.t+'|'+e.s));
-  for(const x of [...m.events,...(t?t.events:[])]){const k=x.t+'|'+x.s;if(!seen.has(k)){seen.add(k);ev.push({t:String(x.t||''),s:String(x.s),e:String(x.e),a:!!x.a,c:String(x.c||''),l:String(x.l||'')})}}
-  G.ev[c.u]=ev;if(t)G.mail[c.u]=(t.threads||[]).slice(0,20);delete G.bad[c.u]}catch(x){G.bad[c.u]=x?.denied?'denied':'net'}}));
- if(me!==grun)return;G.at=Date.now();gsave();drawG()}
-const gall=()=>{const seen=new Set(),o=[];for(const c of gcons())for(const e of G.ev[c.u]||[]){const k=e.t+'|'+e.s;if(!seen.has(k)){seen.add(k);o.push(e)}}return o};
+async function gload(monthOnly){const me=++grun,a=new Date(MV.y,MV.m,1),b=new Date(MV.y,MV.m+1,1),t0=plus(0),t2=plus(2);
+ const put=(k,evs,th)=>{const ev=monthOnly?(G.ev[k]||[]).filter(e=>!inRange(e,a,b)):[],seen=new Set(ev.map(e=>e.t+'|'+e.s));
+  for(const x of evs){const id=x.t+'|'+x.s;if(!seen.has(id)){seen.add(id);ev.push({t:String(x.t||''),s:String(x.s),e:String(x.e),a:!!x.a,c:String(x.c||''),l:String(x.l||'')})}}
+  G.ev[k]=ev;if(th)G.mail[k]=th.slice(0,20).map(x=>({id:String(x.id||''),f:String(x.f||''),s:String(x.s||''),d:String(x.d||'')}));delete G.bad[k]};
+ const old=(S.g||[]).map(async c=>{try{const [m,t]=await Promise.all([gget(c,a,b,0),monthOnly?null:gget(c,t0,t2,1)]);if(me===grun)put(c.u,[...m.events,...(t?t.events:[])],t&&(t.threads||[]))}catch(x){G.bad[c.u]=x?.denied?'denied':'net'}});
+ const neu=(async()=>{try{
+  const [m,t]=await Promise.all([gapi('/data',{from:a.toISOString(),to:b.toISOString(),mail:false}),monthOnly?null:gapi('/data',{from:t0.toISOString(),to:t2.toISOString(),mail:true})]);
+  if(me!==grun||!m.ok||(t&&!t.ok))return;delete G.bad['o:'];
+  G.acc=(m.accounts||[]).map(x=>({email:String(x.email||''),mail:x.mail!==false,cal:x.cal!==false}));
+  for(const x of m.accounts||[]){const k='o:'+x.email,y=t&&(t.accounts||[]).find(z=>z.email===x.email);
+   if(x.err||y?.err){G.bad[k]=x.err||y.err;continue}put(k,[...(x.events||[]),...(y?y.events||[]:[])],y&&(y.threads||[]))}
+  if(S.g?.length){const got=new Set(G.acc.map(x=>x.email.toLowerCase())),rest=S.g.filter(c=>!got.has(String(c.email||'').toLowerCase()));if(rest.length!==S.g.length){S.g=rest;save()}}
+ }catch{G.bad['o:']='net'}})();
+ await Promise.all([...old,neu]);if(me!==grun)return;
+ const keep=new Set(gcons().map(c=>c.k));for(const k of Object.keys(G.ev))if(!keep.has(k)){delete G.ev[k];delete G.mail[k]}for(const k of Object.keys(G.bad))if(k!=='o:'&&!keep.has(k))delete G.bad[k];
+ G.at=Date.now();gsave();drawG()}
+const gall=()=>{const seen=new Set(),o=[];for(const c of gcons())for(const e of G.ev[c.k]||[]){const k=e.t+'|'+e.s;if(!seen.has(k)){seen.add(k);o.push(e)}}return o};
 const dayList=a=>{const b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1);return gall().filter(e=>inRange(e,a,b)).sort((x,y)=>y.a-x.a||evTime(x)-evTime(y))};
 function evRow(e,a){const now=new Date(),st=evTime(e),f=e.a?null:new Date(e.e),on=!e.a&&st<=now&&f>now,row=el('div','ev'+(on?' now':!e.a&&f<=now?' past':'')),m=el('div');
  m.append(el('b','',e.t||'(No title)'));const sub=[e.a?'':'until '+clock(f),/^https?:/.test(e.l)?'Online':e.l,e.c].filter(Boolean).join(', ');if(sub)m.append(el('small','',sub));
@@ -293,18 +307,20 @@ function drawG(){const cs=gcons(),cal=[],mail=[];
  if(!cs.length){cal.push(quiet('Connect Google in Settings to see your calendar here.'),lk('https://calendar.google.com/','Open Google Calendar'));mail.push(quiet('Connect Google in Settings to see your unread email here.'),lk('https://mail.google.com/','Open Gmail'))}
  else{[['Today',0],['Tomorrow',1]].forEach(([t,n])=>{const a=plus(n),l=dayList(a);cal.push(el('h3','',t+', '+a.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})));
    if(!l.length)cal.push(quiet(n?'Nothing planned yet.':'Nothing on the calendar. Enjoy the space.'));for(const e of l)cal.push(evRow(e,a))});
-  for(const c of cs){const th=G.mail[c.u]||[];if(cs.length>1)mail.push(el('h3','',c.email||'Google account'));
-   if(G.bad[c.u]==='denied')mail.push(quiet('This connection stopped working. Remove it in Settings and add it again.'));else if(!th.length)mail.push(quiet('All caught up. Nothing unread.'));
+  for(const c of cs){const th=G.mail[c.k]||[],bad=G.bad[c.k];if(cs.length>1)mail.push(el('h3','',c.email||'Google account'));
+   if(bad==='reauth'){const m='Google needs you to connect '+(c.email||'this account')+' again. Open Settings and tap Connect a Google account.';cal.push(quiet(m));mail.push(quiet(m))}
+   else if(bad==='denied')mail.push(quiet('This connection stopped working. Remove it in Settings and connect again.'));
+   else if(c.acc&&!c.acc.mail)mail.push(quiet('Email wasn’t allowed for this account. Connect it again and tick the email box.'));
+   else if(!th.length)mail.push(quiet('All caught up. Nothing unread.'));
    for(const x of th){const d=new Date(x.d),a=link('https://mail.google.com/mail/?authuser='+encodeURIComponent(c.email||'')+'#inbox/'+encodeURIComponent(x.id||''),'mail'),h=el('div','r');
     h.append(el('b','',String(x.f||'').replace(/\s*<[^>]*>\s*$/,'').replace(/^"|"$/g,'')||'Unknown sender'),el('time','',iso(d)===iso(new Date())?clock(d):d.toLocaleDateString([],{month:'short',day:'numeric'})));a.append(h,el('span','',x.s||'(No subject)'));mail.push(a)}}
   const note=(Object.values(G.bad).includes('net')?'Couldn’t reach Google just now. ':'')+(G.at?'Updated '+clock(new Date(G.at)):'');cal.push(el('p','stamp',note));mail.push(el('p','stamp',note))}
- $('cal').replaceChildren(...cal);$('mail').replaceChildren(...mail);$('m-note').hidden=!!cs.length;drawMonth()}
-function drawGset(){$('glist').replaceChildren(...gcons().map(c=>{const w=el('div','item');w.append(el('span','',c.email||'Google account'),twice(xbtn('Remove','Remove '+(c.email||'connection')),()=>{S.g=gcons().filter(x=>x!==c);delete G.ev[c.u];delete G.mail[c.u];delete G.bad[c.u];save();gsave();drawGset();drawG()}));return w}))}
-$('gadd').onclick=async()=>{const u=$('gurl').value.trim();
- if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=[\w-]{16,80}$/.test(u))return say('gst','That doesn’t look like a My Day connection link. Copy the whole link from the setup page.');
- if(gcons().some(c=>c.u===u))return say('gst','That one is already connected.');say('gst','Checking…');
- try{const o=await gget({u},plus(0),plus(2),0);S.g=[...gcons(),{u,email:String(o.email||'')}];save();$('gurl').value='';say('gst','Connected'+(o.email?' '+o.email:'')+'.');drawGset();gload()}
- catch{say('gst','That link didn’t work. Check that the web app’s access is set to Anyone, then try again.')}};
+ $('cal').replaceChildren(...cal);$('mail').replaceChildren(...mail);$('m-note').hidden=!!cs.length;drawMonth();if($('dlg').open)drawGset()}
+function drawGset(){$('glist').replaceChildren(...gcons().map(c=>{const w=el('div','item');w.append(el('span','',c.email||'Google account'),twice(xbtn('Remove','Remove '+(c.email||'connection')),async()=>{
+  if(c.old){S.g=(S.g||[]).filter(x=>x!==c.old);save()}else{try{await gapi('/remove',{email:c.email})}catch{return say('gst','That didn’t go through. Check your connection and try again.')}G.acc=G.acc.filter(x=>x!==c.acc)}
+  delete G.ev[c.k];delete G.mail[c.k];delete G.bad[c.k];gsave();drawG();drawGset()}));return w}))}
+async function glink(){$('gcon').removeAttribute('href');try{$('gcon').href=GAPI+'/start?state='+hx(crypto.getRandomValues(new Uint8Array(16)))+'&dh='+hx(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(gdev())))}catch{}}
+$('gcon').onclick=()=>{say('gst','Sign in with Google, then come back here.');setTimeout(glink,1500)};
 function drawMonth(){const H=hol(MV.y),list=[],t=iso(new Date());$('m-title').textContent=mname(MV.y,MV.m);
  if(!MV.sel&&MV.y===+t.slice(0,4)&&MV.m===+t.slice(5,7)-1)MV.sel=t;
  grid($('m-grid'),MV.y,MV.m,(c,d)=>{if(H[d]){c.classList.add('hol');c.title=H[d];c.append(el('small','',H[d]));list.push(d)}
@@ -367,7 +383,7 @@ async function start(){
  }catch{if(me!==wrun||W.cur)return;const b=el('button','btn','Try again');b.onclick=start;const w=el('div','quiet');w.append(quiet('The weather didn’t load. Check your connection.'),b);$('wx').replaceChildren(w)}
 }
 $('refresh').onclick=()=>{start();gload()};
-$('open').onclick=()=>{drawGset();say('gst');$('name').value=S.name;$('kidn').value=S.kid||'';$('place').value=S.place;$('tq').checked=S.quote;$('tf').checked=S.fact;$('pres').replaceChildren();$('dlg').showModal()};
+$('open').onclick=()=>{drawGset();glink();say('gst');$('name').value=S.name;$('kidn').value=S.kid||'';$('place').value=S.place;$('tq').checked=S.quote;$('tf').checked=S.fact;$('pres').replaceChildren();$('dlg').showModal()};
 $('done').onclick=()=>$('dlg').close();
 $('name').oninput=e=>{S.name=e.target.value.trim();save();face()};
 $('kidn').oninput=e=>{S.kid=e.target.value.trim();save();face()};
