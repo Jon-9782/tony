@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Day</title>
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="My Day"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:calc(48px + env(safe-area-inset-top)) 24px 48px;text-align:center;color:#fff;background:linear-gradient(#3d5479,#8f5a70 70%,#a5604a);font:20px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto}img{width:112px;border-radius:26px}h1{font:400 38px/1.1 Georgia,serif;margin:14px 0 4px}[hidden]{display:none!important}
+ol{margin:22px 0;padding:22px 24px 22px 50px;text-align:start;background:#fff;color:#22344c;border-radius:24px}li+li{margin-top:14px}
+form{margin-top:22px;padding:24px;background:#fff;color:#22344c;border-radius:24px}label{display:block;font-weight:600;font-size:17px}
+input{display:block;width:100%;margin-top:10px;min-height:54px;padding:10px 14px;border:1px solid #4b686d;border-radius:14px;font:600 20px/1.2 ui-monospace,monospace;text-align:center;text-transform:uppercase;color:#22344c;background:#f3f8f7}
+button{width:100%;margin-top:14px;min-height:52px;border:0;border-radius:26px;background:#1b6b7a;color:#fff;font:600 18px system-ui,sans-serif}button:disabled{opacity:.6}
+#msg{min-height:26px;margin:12px 0 0;font-size:16px}:focus-visible{outline:3px solid #b34a30;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-180.png" alt=""><h1>My Day</h1>
+<div id="setup" hidden><p>Add it to your Home Screen</p><ol><li>Tap the <b>Share</b> button. If you don’t see it, tap the <b>three dots</b> first.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on.</li><li>Tap <b>Add</b>.</li></ol><p>Then open My Day from its new icon and type your invite code.</p></div>
+<form id="code" hidden><label for="c">Type your invite code</label><input id="c" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="40"><button id="go">Open My Day</button><p id="msg" role="status"></p></form>
+<p id="load" hidden>Opening your day…</p>
+</main>
+<script>
+(()=>{
+const API='https://njfrskipnqryqsrvjydu.supabase.co/rest/v1/rpc/redeem_invite',PK='sb_publishable_naWAjwoe3TvH0CDPAF7sLw_q38xKoLM';
+const $=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let dev=get('fam:dev');if(!dev){dev=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');set('fam:dev',dev)}
+const ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function redeem(code){const r=await fetch(API,{method:'POST',headers:{apikey:PK,'content-type':'application/json'},body:JSON.stringify({p_code:code,p_device:dev})});if(!r.ok)throw r.status;return r.json()}
+async function boot(key){const r=await fetch('app.enc',{cache:'no-cache'});if(!r.ok)throw 0;const buf=await r.arrayBuffer(),k=await crypto.subtle.importKey('raw',ub(key),'AES-GCM',false,['decrypt']);
+ const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12)));
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ document.open();document.write(html);document.close()}
+const ask=m=>{$('load').hidden=true;$('code').hidden=false;$('msg').textContent=m||''};
+const MSG={nocode:'That code didn’t match. Check it and try again.',used:'That code is already set up on another phone. Ask Jon for a new one.',revoked:'That code has been turned off. Ask Jon for a new one.',wait:'Too many tries. Wait an hour, then try again.'};
+$('code').onsubmit=async e=>{e.preventDefault();const c=$('c').value.trim();if(!c)return;$('go').disabled=true;$('msg').textContent='Checking…';let r;
+ try{r=await redeem(c)}catch{$('msg').textContent='Couldn’t check the code. Make sure you’re online, then try again.';$('go').disabled=false;return}
+ if(!r.ok||!r.key){$('msg').textContent=MSG[r.reason]||'Something went wrong. Close the app and try again.';$('go').disabled=false;return}
+ set('fam:code',c);set('fam:key',r.key);$('code').hidden=true;$('load').hidden=false;
+ boot(r.key).catch(()=>{ask('Your code worked, but the app didn’t load. Check your connection and try again.');$('go').disabled=false})};
+const installed=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+if(!installed&&/iPhone|iPad/.test(navigator.userAgent)){$('setup').hidden=false;return}
+const key=get('fam:key'),code=get('fam:code');
+if(!key||!code)return ask();
+$('load').hidden=false;
+redeem(code).then(r=>{if(r.ok&&r.key&&r.key!==key)set('fam:key',r.key);else if(!r.ok&&MSG[r.reason]&&r.reason!=='wait'){localStorage.removeItem('fam:key');location.reload()}},()=>{});
+boot(key).catch(()=>ask('The app didn’t open. Check your connection, or type your code again.'));
+})();
+</script>
+</body>
+</html>
