@@ -66,7 +66,7 @@ body[data-sky=night] .clouds{opacity:.14}
  <g class="rain"><rect class="fall" x="-20" y="-90" width="1680" height="860" fill="url(#drops)"/></g>
 </svg>
 <div class="top">
- <div><h1 id="hi">Hello, Anna</h1><p id="date"></p></div>
+ <div><h1 id="hi">Hello</h1><p id="date"></p></div>
  <div style="display:flex;gap:8px;flex:none">
   <button class="round" id="refresh" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
   <button class="round" id="open" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
@@ -87,6 +87,11 @@ nav{display:flex;gap:6px;overflow-x:auto;background:var(--card);border-radius:28
 nav a{flex:none;min-height:44px;display:grid;place-items:center;padding:0 18px;border-radius:22px;text-decoration:none;color:var(--soft);font-weight:500}nav a[aria-current=page]{background:var(--sea);color:light-dark(#fff,#0d2229);font-weight:600}
 input[type=text],input[type=password],input[type=date],textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--soft);border-radius:14px;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
 textarea{resize:vertical;min-height:110px;display:block}.main{background:var(--sea);color:light-dark(#fff,#0d2229)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}.mg b{font-size:13px;color:var(--soft);text-align:center;padding-bottom:2px}
+.mg div{min-height:64px;border-radius:12px;background:var(--wash);padding:6px 3px;font-size:14px;text-align:center;overflow:hidden}.mg .out{background:none}.mg .tod{outline:2px solid var(--sea);outline-offset:-2px;font-weight:600}
+.mg .hol{background:light-dark(#ffd9c7,#5a3a34)}.mg span{display:block;font-size:19px;line-height:1.25}.mg small{display:block;font-size:11px;line-height:1.15;margin-top:2px}
+.mb{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--wash);color:var(--sea);font-size:24px;line-height:1}.mh h2{flex:1;text-align:center;margin:0}
+#kid{margin-top:16px;padding:16px 18px;border-radius:18px;background:var(--wash)}#kid b{color:var(--sea);font-size:15px}#kid p{font-size:17px;margin:2px 0 10px}#kid .btn{background:var(--card)}
 .lk{display:inline-grid;place-items:center;text-decoration:none;margin-top:14px}.wide{margin-top:18px}.row{display:flex;gap:10px;align-items:center}.row>input{flex:1}
 .item{display:flex;gap:12px;align-items:center;min-height:52px;border-top:1px solid var(--line)}.item:first-child{border:0}.item>span,.item>.g{flex:1;overflow-wrap:anywhere}.item input[type=checkbox]{flex:none;width:24px;height:24px;accent-color:var(--sea)}
 .done{color:var(--soft);text-decoration:line-through}.tx{background:none;border:0;padding:8px 0;text-align:start;flex:1;overflow-wrap:anywhere}.x{flex:none;border:0;background:none;color:var(--soft);min-width:44px;min-height:44px;font-size:14px}
@@ -101,14 +106,14 @@ textarea{resize:vertical;min-height:110px;display:block}.main{background:var(--s
 .ev.past{opacity:.6}.ev.now time{color:var(--coral);font-weight:600}
 a:hover b{text-decoration:underline}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#mailcard{grid-column:1/-1}}
-@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}main,.top,#quote{padding-left:16px;padding-right:16px}.card{padding:20px}#scene .clouds,#scene .birds{display:none}}
+@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}main,.top,#quote{padding-left:16px;padding-right:16px}.card{padding:20px}#scene .clouds,#scene .birds{display:none}nav{width:100%}nav a{flex:1;padding:0 6px;font-size:15px}.mg small{display:none}.mg div{min-height:50px}.mg span{font-size:15px}}
 </style>
 <main>
-<nav aria-label="Sections"><a href="#today">Today</a><a href="#fitness">Fitness</a><a href="#journal">Journal</a><a href="#ideas">Ideas for Jon</a></nav>
+<nav aria-label="Sections"><a href="#today">Today</a><a href="#month">Month</a><a href="#fitness">Fitness</a><a href="#journal">Journal</a><a href="#ideas">Ideas</a></nav>
 <p id="note" role="status" hidden></p>
 <div class="view" id="v-today">
 <div class="cards">
- <section class="card"><h2>Calendar</h2><p class="quiet">Your personal and business calendars will show here once Google is connected.</p><a class="btn lk" href="https://calendar.google.com/" target="_blank" rel="noopener">Open Google Calendar</a></section>
+ <section class="card"><h2>Calendar</h2><div id="hol"></div><p class="quiet">Your personal and business calendars will show here once Google is connected.</p><a class="btn lk" href="https://calendar.google.com/" target="_blank" rel="noopener">Open Google Calendar</a></section>
  <style>
  .now{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}.now .t{font:400 72px/.9 "Gilda Display",Georgia,serif}
  .now p{line-height:1.35}dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
@@ -127,14 +132,20 @@ a:hover b{text-decoration:underline}
 </div>
 <section class="card wide"><h2>To-do</h2>
  <form id="tform" class="row"><input type="text" id="t-new" maxlength="500" placeholder="Add something to do" aria-label="Add something to do" autocomplete="off"><button class="btn main">Add</button></form>
- <div id="tlist" style="margin-top:10px"><p class="quiet">Opening your list…</p></div><p class="st" id="tst" role="status"></p></section>
+ <div id="tlist" style="margin-top:10px"><p class="quiet">Opening your list…</p></div><p class="st" id="tst" role="status"></p>
+ <div id="kid" hidden><b id="kt"></b><p id="ki"></p><button class="btn" type="button" id="ka">Add to my list</button></div></section>
 <style>#fact{margin-top:18px;background:light-dark(#ffd9c7,#5a3a34);color:light-dark(#4a2418,#ffe9df);border-radius:28px;padding:22px 24px}#fact h2{font-size:22px;margin-bottom:4px}#fact p{font-size:17px;max-width:68ch}</style>
 <section id="fact" hidden><h2>Today’s fun fact</h2><p id="ft"></p></section>
 </div>
 
+<div class="view" id="v-month" hidden><section class="card">
+ <div class="row mh"><button class="mb" id="m-prev" aria-label="Previous month">‹</button><h2 id="m-title"></h2><button class="mb" id="m-next" aria-label="Next month">›</button></div>
+ <div class="mg" id="m-grid"></div><h3>Holidays</h3><div id="m-list"></div>
+ <p class="quiet" style="margin-top:16px">Your Google calendar will show here once it’s connected.</p></section></div>
+
 <div class="view" id="v-fitness" hidden><div class="two">
 <section class="card"><h2>Log a workout</h2><form id="fform"><div class="fg">
- <label class="f full">Activity<input type="text" id="f-act" list="acts" maxlength="60" placeholder="Run" autocomplete="off"></label><datalist id="acts"><option>Run<option>Walk<option>Hike<option>Bike<option>Swim<option>Yoga<option>Strength</datalist>
+ <label class="f full">Activity<input type="text" id="f-act" list="acts" maxlength="60" placeholder="Run" autocomplete="off"></label><datalist id="acts"><option>Run<option>Walk<option>Hike<option>Bike<option>Swim<option>Yoga<option>Lifting</datalist>
  <label class="f">Miles<input type="text" id="f-mi" inputmode="decimal" placeholder="3.5" autocomplete="off"></label>
  <label class="f">Time<input type="text" id="f-dur" placeholder="35:20" autocomplete="off"></label>
  <label class="f full">Where<input type="text" id="f-loc" maxlength="120" placeholder="Sweetwater trail" autocomplete="off"></label>
@@ -142,7 +153,9 @@ a:hover b{text-decoration:underline}
  <label class="f full">Notes<input type="text" id="f-note" maxlength="500" placeholder="How it felt" autocomplete="off"></label></div>
  <div class="row" style="margin-top:18px"><button class="btn main" id="f-go">Save workout</button><button class="btn" type="button" id="f-x" hidden>Cancel</button></div></form><p class="st" id="fst" role="status"></p></section>
 <section class="card"><h2>Your workouts</h2><dl id="fsum" style="margin:0 0 14px"></dl><div id="flist"><p class="quiet">Opening your log…</p></div></section>
-</div></div>
+</div>
+<section class="card wide"><div class="row mh"><button class="mb" id="f-prev" aria-label="Previous month">‹</button><h2 id="f-title"></h2><button class="mb" id="f-next" aria-label="Next month">›</button></div>
+ <div class="mg" id="f-grid"></div></section></div>
 
 <div class="view" id="v-journal" hidden><section class="card" id="jbox"><h2>Journal</h2><div id="jin"><p class="quiet">Opening your journal…</p></div><p class="st" id="jst" role="status"></p></section></div>
 
@@ -163,8 +176,14 @@ dialog h2{font-size:28px;margin-bottom:8px}.f{display:block;margin-top:16px;font
 </style>
 <style>#setup{position:fixed;inset:0;z-index:9;overflow:auto;padding:48px 24px;text-align:center;color:#fff;background:linear-gradient(#3d5479,#8f5a70 70%,#a5604a);font-size:20px}#setup img{width:112px;border-radius:26px}#setup h2{font-size:38px;margin:14px 0 4px}#setup ol{max-width:400px;margin:22px auto;padding:22px 24px 22px 50px;text-align:start;background:#fff;color:#22344c;border-radius:24px}#setup li+li{margin-top:14px}</style>
 <div id="setup" hidden><img src="icon-180.png" alt=""><h2>My Day</h2><p>Add it to your Home Screen</p><ol><li>Tap the <b>Share</b> button. If you don’t see it, tap the <b>three dots</b> first.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on.</li><li>Tap <b>Add</b>.</li></ol><p>All done. Open My Day from its new icon.</p></div>
+<dialog id="wel" aria-labelledby="wt"><h2 id="wt">Welcome to My Day</h2><p class="quiet">Two quick things and you’re in.</p>
+<label class="f">Your first name<input type="text" id="w-name" maxlength="40" autocomplete="off"></label>
+<form id="wform" class="row" style="align-items:flex-end"><label class="f" style="flex:1">Your city, for weather<input type="text" id="w-city" placeholder="City" autocomplete="off"></label><button class="btn">Find</button></form>
+<div id="w-res" class="quiet" role="status" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
+<button class="btn main" type="button" id="w-go" style="width:100%;margin-top:8px">Start my day</button><p class="st" id="w-st" role="status"></p></dialog>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Settings</h2>
 <label class="f">Your name<input type="text" id="name" maxlength="40" autocomplete="off"></label>
+<label class="f">Child’s name, for a daily idea (optional)<input type="text" id="kidn" maxlength="40" autocomplete="off"></label>
 <form id="pform"><label class="f">Weather for<input type="text" id="place" placeholder="City or ZIP" autocomplete="off"></label><button class="btn">Find</button></form>
 <div id="pres" class="quiet" role="status"></div>
 <label class="sw">Daily quote<input type="checkbox" id="tq"></label>
@@ -214,9 +233,10 @@ const FACTS=[
 'The Moon drifts about an inch and a half farther from Earth each year.',
 'Rats make tiny, ultrasonic giggles when they are tickled.'];
 
-let S={name:'Anna',lat:32.7448,lon:-116.9989,place:'Spring Valley',quote:true,fact:true};
-try{Object.assign(S,JSON.parse(localStorage.getItem('annaDay')||'{}'))}catch{}
-const save=()=>{try{localStorage.setItem('annaDay',JSON.stringify(S))}catch{}};
+const CFG=Object.assign({name:'Anna',lat:32.7448,lon:-116.9989,place:'Spring Valley',kid:'Kade',welcome:false,key:'myday:',skey:'annaDay',app:'myday'},window.MYDAY_CFG||{}),SK=CFG.skey;
+let S={name:CFG.name,lat:CFG.lat,lon:CFG.lon,place:CFG.place,kid:CFG.kid,quote:true,fact:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch{}};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const link=(u,c)=>{const ok=typeof u==='string'&&u.startsWith('https://');const a=el(ok?'a':'div',c);if(ok){a.href=u;a.target='_blank';a.rel='noopener'}return a};
 const plain=s=>new DOMParser().parseFromString(String(s||''),'text/html').body.textContent;
@@ -229,6 +249,24 @@ const stamp=r=>el('p','stamp','Updated '+clock(new Date(r.cache?.storedAt||Date.
 const quiet=x=>el('p','quiet',x);
 let day=iso(new Date());
 
+const KID=['Build a pillow fort and read a book inside.','Go on a color hunt and find five red things around the house.','Have a dance party to three favorite songs.','Make a snack together and hand over the stirring.','Draw with sidewalk chalk outside.','Take a bug walk and count every bug you spot.','Play hide and seek with a stuffed animal.','Blow bubbles and try to pop them all.','Sort toys by color into piles.','Have a picnic lunch on a blanket, indoors or out.','Build the tallest block tower you can, then knock it down.','Paint the fence or sidewalk with water and a brush.','Practice three new signs together.','Turn a cardboard box into a car or a rocket.','Read two books under a blanket with a flashlight.','Play red light, green light in the yard.','Water the plants together.','Roll a ball back and forth and count each catch.','Make play dough snakes and snails.','Go for a walk and collect five interesting leaves or rocks.','Have a bath-time boat race.','Play animal charades: act like an animal and guess.','Bake something simple and decorate it together.','Set up an obstacle course with cushions.','Trace hands and feet on paper and color them in.','Sing a favorite song in silly voices.','Play store with pantry items and pretend money.','Look at family photos and name everyone.','Stack plastic cups into a pyramid.','Visit a playground you haven’t been to in a while.','Wash toy cars in a bin of soapy water.','Make a drum set from pots and wooden spoons.','Lie on a blanket and find shapes in the clouds.','Match socks from the laundry together.','Play follow the leader around the house.','Freeze dance: dance, then freeze when the music stops.','Draw a picture for someone and deliver it.','Make shadow puppets on the wall at bedtime.','Put a line of tape on the floor and jump over it ten times.','Tell a story together, one sentence each.'];
+const HOL={};
+function hol(y){if(HOL[y])return HOL[y];const H=HOL[y]={},put=(m,d,n)=>H[iso(new Date(y,m,d))]=n,
+ nth=(m,dow,k)=>1+(7+dow-new Date(y,m,1).getDay())%7+7*(k-1),last=(m,dow)=>{const n=new Date(y,m+1,0);return n.getDate()-(7+n.getDay()-dow)%7};
+ const a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,mm=Math.floor((a+11*h+22*l)/451),em=Math.floor((h+l-7*mm+114)/31)-1,ed=(h+l-7*mm+114)%31+1;
+ put(0,1,'New Year’s Day');put(0,nth(0,1,3),'Martin Luther King Jr. Day');put(1,14,'Valentine’s Day');put(1,nth(1,1,3),'Presidents’ Day');put(2,17,'St. Patrick’s Day');put(em,ed,'Easter');
+ put(4,nth(4,0,2),'Mother’s Day');put(4,last(4,1),'Memorial Day');put(5,19,'Juneteenth');put(5,nth(5,0,3),'Father’s Day');put(6,4,'Independence Day');put(8,nth(8,1,1),'Labor Day');
+ put(9,nth(9,1,2),'Columbus Day / Indigenous Peoples’ Day');put(9,31,'Halloween');put(10,11,'Veterans Day');put(10,nth(10,4,4),'Thanksgiving');put(11,24,'Christmas Eve');put(11,25,'Christmas Day');put(11,31,'New Year’s Eve');return H}
+const mname=(y,m)=>new Date(y,m,1).toLocaleDateString([],{month:'long',year:'numeric'});
+function grid(box,y,m,fill){const k=[...'SMTWTFS'].map(c=>el('b','',c)),n=new Date(y,m+1,0).getDate(),t=iso(new Date());
+ for(let i=new Date(y,m,1).getDay();i>0;i--)k.push(el('div','out'));
+ for(let d=1;d<=n;d++){const dt=iso(new Date(y,m,d)),c=el('div',dt===t?'tod':'',d);fill(c,dt);k.push(c)}box.replaceChildren(...k)}
+const NOW=new Date(),MV={y:NOW.getFullYear(),m:NOW.getMonth()},FV={...MV};
+const step=(V,n,draw)=>()=>{const d=new Date(V.y,V.m+n,1);V.y=d.getFullYear();V.m=d.getMonth();draw()};
+function drawMonth(){const H=hol(MV.y),list=[];$('m-title').textContent=mname(MV.y,MV.m);
+ grid($('m-grid'),MV.y,MV.m,(c,d)=>{if(H[d]){c.classList.add('hol');c.title=H[d];c.append(el('small','',H[d]));list.push(d)}});
+ $('m-list').replaceChildren(...list.length?list.map(d=>{const w=el('div','item');w.append(el('span','',H[d]),el('time','quiet',new Date(d+'T00:00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'})));return w}):[quiet('No holidays this month.')])}
+$('m-prev').onclick=step(MV,-1,drawMonth);$('m-next').onclick=step(MV,1,drawMonth);
 function face(){
  const d=new Date(),h=d.getHours();
  $('hi').textContent=(h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(S.name?', '+S.name:'');
@@ -237,6 +275,9 @@ function face(){
  const n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),q=QUOTES[n%QUOTES.length];
  $('qt').textContent='“'+q[0]+'”';$('qa').textContent=q[1];$('ft').textContent=FACTS[n%FACTS.length];
  $('quote').hidden=!S.quote;$('fact').hidden=!S.fact;
+ const t1=plus(1),hb=[],h0=hol(d.getFullYear())[iso(d)],h1=hol(t1.getFullYear())[iso(t1)];
+ if(h0)hb.push(el('p','alert','Today is '+h0+'.'));if(h1)hb.push(quiet('Tomorrow is '+h1+'.'));$('hol').replaceChildren(...hb);if(hb.length)$('hol').style.marginBottom='12px';
+ $('kid').hidden=!S.kid;$('kt').textContent='Today’s idea with '+S.kid;$('ki').textContent=KID[n%KID.length];drawMonth();
  
 }
 const W={};
@@ -267,6 +308,7 @@ const DIR=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
 const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(15000)});if(!r.ok)throw r;return r.json()};
 let wrun=0;
 async function start(){
+ if(S.lat==null){$('wx').replaceChildren(quiet('Choose your city in Settings to see the weather.'));return}
  const me=++wrun,q=`latitude=${S.lat}&longitude=${S.lon}&timezone=auto`;
  try{
   const [f,a,n]=await Promise.allSettled([get(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=3`),get(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi`),get(`https://api.weather.gov/alerts/active?point=${S.lat},${S.lon}`)]);
@@ -278,9 +320,10 @@ async function start(){
  }catch{if(me!==wrun||W.cur)return;const b=el('button','btn','Try again');b.onclick=start;const w=el('div','quiet');w.append(quiet('The weather didn’t load. Check your connection.'),b);$('wx').replaceChildren(w)}
 }
 $('refresh').onclick=start;
-$('open').onclick=()=>{$('name').value=S.name;$('place').value=S.place;$('tq').checked=S.quote;$('tf').checked=S.fact;$('pres').replaceChildren();$('dlg').showModal()};
+$('open').onclick=()=>{$('name').value=S.name;$('kidn').value=S.kid||'';$('place').value=S.place;$('tq').checked=S.quote;$('tf').checked=S.fact;$('pres').replaceChildren();$('dlg').showModal()};
 $('done').onclick=()=>$('dlg').close();
 $('name').oninput=e=>{S.name=e.target.value.trim();save();face()};
+$('kidn').oninput=e=>{S.kid=e.target.value.trim();save();face()};
 $('tq').onchange=e=>{S.quote=e.target.checked;save();face()};
 $('tf').onchange=e=>{S.fact=e.target.checked;save();face()};
 $('pform').onsubmit=async e=>{
@@ -297,14 +340,14 @@ face();
 start();setInterval(()=>{if(!document.hidden)start()},9e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){face();start()}});
 
 /* ---- sections ---- */
-const VIEWS=['today','fitness','journal','ideas'];
+const VIEWS=['today','month','fitness','journal','ideas'];
 function view(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'today';document.body.dataset.view=v;
  for(const x of VIEWS)$('v-'+x).hidden=x!==v;
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 addEventListener('hashchange',view);view();
 
 /* ---- saved lists ---- */
-const KEY='myday:';
+const KEY=CFG.key;
 const store={all(p){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(KEY+p+'/')&&!k.slice((KEY+p).length+1).includes('/'))o.push(k.slice(KEY.length))}return o.sort()},get(p){const x=localStorage.getItem(KEY+p);return x==null?undefined:JSON.parse(x)}};
 const subs=new Set(),fire=()=>subs.forEach(f=>f());
 const snap=p=>{const v=store.get(p);return{id:p.split('/').pop(),exists:v!==undefined,data:()=>v,metadata:{fromCache:false}}};
@@ -351,7 +394,13 @@ const secs=x=>{x=x.trim().toLowerCase();if(!x)return 0;if(/^\d+(:\d{1,2}){1,2}$/
  const m=x.match(/^(?:([\d.]+)\s*h\w*)?\s*(?:([\d.]+)\s*(?:m\w*)?)?$/);return m&&(m[1]||m[2])?Math.round((+m[1]||0)*3600+(+m[2]||0)*60):NaN};
 const hms=n=>{n=Math.round(n);const h=Math.floor(n/3600),m=Math.floor(n%3600/60),q=n%60;return h?h+':'+pad(m)+':'+pad(q):m+':'+pad(q)};
 const num=n=>String(Math.round(n*100)/100);
+const EMO=a=>{a=String(a).toLowerCase();return /run|jog/.test(a)?'🏃':/hik/.test(a)?'🥾':/lift|strength|weight|gym/.test(a)?'🏋️':/walk/.test(a)?'🚶':/bik|cycl/.test(a)?'🚴':/swim/.test(a)?'🏊':/yoga|stretch|pilates/.test(a)?'🧘':'⭐'};
+function drawFcal(){const by={};for(const d of fdocs){const x=d.data();(by[x.date]=by[x.date]||[]).push(x.act)}
+ $('f-title').textContent=mname(FV.y,FV.m);grid($('f-grid'),FV.y,FV.m,(c,d)=>{if(by[d]){c.append(el('span','',[...new Set(by[d].map(EMO))].slice(0,3).join('')));c.title=by[d].join(', ')}})}
+$('f-prev').onclick=step(FV,-1,drawFcal);$('f-next').onclick=step(FV,1,drawFcal);
+$('ka').onclick=async()=>{try{await col('todo').add({text:$('ki').textContent,done:false,at:Date.now()});say('tst','Added to your list.')}catch(e){say('tst',wrong(e))}};
 function drawFit(){
+ drawFcal();
  const a=fdocs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(y.date).localeCompare(String(x.date))||y.at-x.at),box=[];
  const d=new Date(),mon=iso(plus(-((d.getDay()+6)%7))),wk=a.filter(x=>x.date>=mon&&x.date<=iso(d)),sum=k=>wk.reduce((n,x)=>n+(+x[k]||0),0);
  $('fsum').replaceChildren(...[['Workouts this week',wk.length],['Miles',num(sum('miles'))],['Time',hms(sum('secs'))]].map(([t,v])=>{const e=el('div');e.append(el('dt','',t),el('dd','',v));return e}));
@@ -424,7 +473,7 @@ function jsetup(){
   go.disabled=true;say('jst','Locking your journal…');
   try{const again=await vault().get();if(again.exists){say('jst','A journal already exists.');return jlocked()}
    const raw=rnd(32),code=newCode();await vault().set({v:1,pw:await wrap(a,raw),rc:await wrap(cleanCode(code),raw)});await jopen(raw,true);jcode(code)}catch(e){say('jst',wrong(e));go.disabled=false}},pwf('jpw1','Choose a password'),pwf('jpw2','Type it again'),line(go));
- jshow(quiet('Anna, choose a password only you know. Your writing is scrambled with it before it is saved, and it never leaves this phone. Jon can’t read it.'),el('p','alert','Don’t reuse a password anyone else knows.'),f);
+ jshow(quiet((S.name?S.name+', choose':'Choose')+' a password only you know. Your writing is scrambled with it before it is saved, and it never leaves this phone. Nobody else can read it, not even Jon.'),el('p','alert','Don’t reuse a password anyone else knows.'),f);
 }
 function jcode(code){
  const c=el('p','',code);c.style.cssText='font:600 20px/1.6 ui-monospace,monospace;background:var(--wash);border-radius:16px;padding:16px;margin-top:14px;overflow-wrap:anywhere';
@@ -492,15 +541,23 @@ sub(col('fitness'),'flist',s=>{fdocs=s.docs;drawFit()});
 jstart();
 navigator.storage?.persist?.().catch(()=>{});
 /* backup */
-$('bk').onclick=async()=>{await jsave();const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(KEY)||k==='annaDay')o[k]=localStorage.getItem(k)}
- const f=new File([JSON.stringify({app:'myday',v:1,at:Date.now(),items:o})],'my-day-backup-'+iso(new Date())+'.json',{type:'application/json'});
+$('bk').onclick=async()=>{await jsave();const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(KEY)||k===SK)o[k]=localStorage.getItem(k)}
+ const f=new File([JSON.stringify({app:CFG.app,v:1,at:Date.now(),items:o})],'my-day-backup-'+iso(new Date())+'.json',{type:'application/json'});
  try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}say('bst','Keep that file somewhere safe.')}catch(e){if(e?.name!=='AbortError')say('bst','The backup didn’t save. Try again.')}};
-$('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=JSON.parse(await f.text());e.target.value='';if(b.app!=='myday')throw 0;
+$('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=JSON.parse(await f.text());e.target.value='';if(b.app!==CFG.app)throw 0;
  const v=KEY+base+'/vault',mine=localStorage.getItem(v);if(mine&&b.items[v]&&mine!==b.items[v])return say('bst','This phone already has a different journal, so nothing was restored.');
- let n=0;for(const[k,x]of Object.entries(b.items))if((k.startsWith(KEY)||k==='annaDay')&&typeof x==='string'&&localStorage.getItem(k)==null){JSON.parse(x);localStorage.setItem(k,x);n++}
+ let n=0;for(const[k,x]of Object.entries(b.items))if((k.startsWith(KEY)||k===SK)&&typeof x==='string'&&localStorage.getItem(k)==null){JSON.parse(x);localStorage.setItem(k,x);n++}
  fire();if(!J.key)jstart();say('bst',n?'Restored. Anything already here was kept.':'Everything in that backup is already here.')}catch{say('bst','That file isn’t a My Day backup, or it didn’t fit.')}};
 const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 if(!app&&/iPhone|iPad/.test(navigator.userAgent))$('setup').hidden=false;
+else if(CFG.welcome&&!S.ready){const w=$('wel');let pick=null;w.addEventListener('cancel',e=>e.preventDefault());w.showModal();
+ $('wform').onsubmit=async e=>{e.preventDefault();const q=$('w-city').value.trim(),out=$('w-res');if(!q)return;out.textContent='Searching…';
+  try{const list=(await get('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&countryCode=US&name='+encodeURIComponent(q.replace(/,.*$/,'')))).results||[];
+   if(!list.length){out.textContent='No match. Try the nearest bigger city.';return}
+   out.replaceChildren(...list.map(x=>{const nm=x.name+(x.admin1?', '+x.admin1:''),b=el('button','btn',nm);b.type='button';b.onclick=()=>{pick=x;$('w-city').value=nm;out.textContent='Weather will be for '+nm+'.'};return b}))}
+  catch{out.textContent='That search didn’t go through. Try again.'}};
+ $('w-go').onclick=()=>{const nm=$('w-name').value.trim();if(!nm)return say('w-st','Add your first name.');if(!pick)return say('w-st','Type your city, tap Find, then tap your city.');
+  Object.assign(S,{name:nm,lat:pick.latitude,lon:pick.longitude,place:pick.name,ready:true});save();w.close();face();start()}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 }
