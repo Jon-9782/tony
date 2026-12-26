@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Day</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="My Day">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+body{margin:0;min-height:100vh;box-sizing:border-box;padding:48px 24px;background:linear-gradient(#3d5479,#a5687a 70%,#c98468);color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto}img{width:104px;border-radius:24px}h1{font-weight:500;margin:16px 0 8px}
+ol{text-align:left;background:#fffffff2;color:#22344c;border-radius:22px;padding:20px 24px 20px 44px}li+li{margin-top:10px}
+a{display:inline-block;margin-top:14px;padding:13px 28px;border-radius:26px;background:#fff;color:#22344c;font-weight:600;text-decoration:none}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-180.png" alt="">
+<h1>My Day</h1>
+<p id="none">Nothing to see here.</p>
+<div id="setup" hidden>
+<ol><li>Tap Safari’s Share button.</li><li>Tap <b>Add to Home Screen</b>.</li><li>If you see <b>Open as Web App</b>, turn it off.</li><li>Tap <b>Add</b>.</li></ol>
+<p>Then open My Day from its new icon.</p>
+</div>
+<p id="go" hidden>Opening your day…</p>
+<a id="open" hidden>Open My Day</a>
+</main>
+<script>
+// The private link is never stored here: it arrives after the # and stays on the phone.
+const $ = i => document.getElementById(i), good = x => /^[A-Za-z0-9]{20,24}$/.test(x || '');
+let id = location.hash.slice(1);
+try { if (good(id)) localStorage.setItem('myday', id); else id = localStorage.getItem('myday'); } catch {}
+if (good(id)) {
+  const url = 'https://claude.ai/artifact/' + id, setup = new URLSearchParams(location.search).has('setup');
+  $('none').hidden = true; $('open').href = url; $('open').hidden = false;
+  if (setup) { history.replaceState(null, '', location.pathname + '#' + id); $('setup').hidden = false; }
+  else { $('go').hidden = false; location.replace(url); }
+}
+</script>
+</body>
+</html>
