@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Day</title>
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="My Day"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Gilda+Display&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e3f0ed,#0d2229);--card:light-dark(#fbfefd,#15323a);--ink:light-dark(#17363d,#e4f1ef);--soft:light-dark(#4b686d,#a5c1c2);--line:light-dark(#d3e4e1,#26474f);--sea:light-dark(#1b6b7a,#86cfd0);--coral:light-dark(#b34a30,#ffac8e);--wash:light-dark(#e7f3f1,#1c3f48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:"Gilda Display",Georgia,serif;font-weight:400}
+p,h1,h2,h3{margin:0}[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:var(--wash);color:var(--sea);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-sky="day">
+<style>
+body{--s1:#2a7488;--s2:#62abb6;--s3:#d9eee4;--orb:#fff6d8;--h1:#6ba3a6;--h2:#3f7f86;--w1:#3f929d;--w2:#2b7a88;--w3:#1d6373;--pine:#17454d}
+body[data-sky=dawn]{--s1:#4a6c90;--s2:#a79db2;--s3:#fbd9bf;--orb:#fff1d4;--h1:#a596aa;--h2:#6b7a95;--w1:#7f97a9;--w2:#557c93;--w3:#3a647b;--pine:#27435a}
+body[data-sky=sunset]{--s1:#3d5479;--s2:#bd7f86;--s3:#ffc391;--orb:#ffe6b0;--h1:#a56f7d;--h2:#64597a;--w1:#97717f;--w2:#58627f;--w3:#364f6b;--pine:#22344c}
+body[data-sky=night]{--s1:#0c1f35;--s2:#1c4057;--s3:#4a7886;--orb:#eef5ee;--h1:#2b5263;--h2:#1b3d4e;--w1:#255266;--w2:#1a4053;--w3:#123142;--pine:#0a202c}
+header{position:relative;color:#fff;min-height:min(500px,74vh);overflow:hidden;background:linear-gradient(var(--s1) 38%,var(--s2) 62%,var(--s3) 82%)}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+body:not([data-view=today]) header{min-height:270px}body:not([data-view=today]) #quote{display:none}
+.top{position:relative;max-width:1240px;margin:auto;padding:calc(28px + env(safe-area-inset-top)) 24px 0;display:flex;gap:16px;justify-content:space-between;align-items:flex-start}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05}
+#date{font-size:18px;margin-top:8px}
+.round{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#0b2b3866;color:#fff;display:inline-grid;place-items:center}
+#quote{position:relative;max-width:1240px;margin:auto;padding:22px 24px 0}
+#quote div{max-width:560px}
+#quote p{font-size:21px;line-height:1.35}#quote span{font-size:15px}
+.wave{animation:drift 26s linear infinite}.wave.b{animation-duration:38s;animation-direction:reverse}.wave.c{animation-duration:19s}
+@keyframes drift{to{transform:translateX(-400px)}}
+.cloud{animation:float 70s ease-in-out infinite alternate}@keyframes float{to{transform:translateX(120px)}}
+.stars,.rain{opacity:0}body[data-sky=night] .stars{opacity:.9}
+body[data-wx=rain] .rain{opacity:.5}.clouds{opacity:.45}body[data-wx=cloud] .clouds,body[data-wx=rain] .clouds{opacity:.8}
+body[data-sky=night] .clouds{opacity:.14}
+.fall{animation:fall 1.4s linear infinite}@keyframes fall{to{transform:translate(-20px,80px)}}
+</style>
+<header>
+<svg id="scene" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <defs>
+  <radialGradient id="glow"><stop offset="0" stop-color="var(--orb)" stop-opacity=".75"/><stop offset="1" stop-color="var(--orb)" stop-opacity="0"/></radialGradient>
+  <pattern id="drops" width="40" height="80" patternUnits="userSpaceOnUse"><path d="M12 8l-5 20M32 48l-5 20" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></pattern>
+ </defs>
+ <g class="stars" fill="#fff"><circle cx="420" cy="90" r="2"/><circle cx="560" cy="190" r="1.5"/><circle cx="690" cy="70" r="2.4"/><circle cx="820" cy="160" r="1.6"/><circle cx="930" cy="60" r="2"/><circle cx="1040" cy="210" r="1.6"/><circle cx="1180" cy="110" r="2.4"/><circle cx="1290" cy="230" r="1.5"/><circle cx="1400" cy="80" r="2"/><circle cx="250" cy="240" r="1.6"/></g>
+ <circle cx="1010" cy="395" r="210" fill="url(#glow)"/><circle cx="1010" cy="395" r="54" fill="var(--orb)"/>
+ <g class="clouds" fill="#fff"><path class="cloud" d="M560 330q10-34 48-30 18-34 60-20 40-12 52 24 40-2 44 26z"/><path class="cloud" style="animation-duration:95s" d="M1130 270q8-26 38-24 16-28 50-16 34-8 42 20 32 0 36 20z"/></g>
+ <path fill="var(--h1)" d="M0 455q140-70 300-42t310 18 300 26 300-28 390-16V560H0z"/>
+ <path fill="var(--h2)" d="M1600 372q-130 0-210 46t-190 62-170 16H1600z"/>
+ <path class="wave" fill="var(--w1)" d="M-10 492q100-12 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0V700H-10z"/>
+ <path fill="var(--orb)" opacity=".4" d="M960 506h100l-16 5h-68zM930 526h160l-24 6H954zM970 548h84l-14 5h-56z"/>
+ <path class="wave b" fill="var(--w2)" d="M-10 548q100-18 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0V700H-10z"/>
+ <path class="wave c" fill="var(--w3)" d="M-10 604q100-20 200 0t200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0 200 0V700H-10z"/>
+ <g fill="var(--pine)"><path d="M1600 470q-90 20-150 78t-110 152h260z"/><path d="M1478 560q-6-70-34-118l10-4q18 26 26 56 6-50 40-82l8 7q-32 40-32 141z"/><ellipse cx="1436" cy="432" rx="62" ry="20"/><ellipse cx="1474" cy="402" rx="58" ry="21"/><ellipse cx="1534" cy="404" rx="56" ry="19"/><ellipse cx="1502" cy="374" rx="44" ry="17"/></g>
+ <g class="birds" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M792 292q12-12 22 0 10-12 22 0M850 318q9-9 17 0 8-9 17 0"/></g>
+ <g class="rain"><rect class="fall" x="-20" y="-90" width="1680" height="860" fill="url(#drops)"/></g>
+</svg>
+<div class="top">
+ <div><h1 id="hi">Hello, Anna</h1><p id="date"></p></div>
+ <div style="display:flex;gap:8px;flex:none">
+  <button class="round" id="refresh" aria-label="Refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+  <button class="round" id="open" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+ </div>
+</div>
+<div id="quote" hidden><div><p class="serif" id="qt"></p><span id="qa"></span></div></div>
+</header>
+
+<style>
+main{position:relative;max-width:1240px;margin:-84px auto 0;padding:0 24px calc(32px + env(safe-area-inset-bottom))}
+#note{background:var(--card);border-radius:18px;padding:12px 20px;margin-bottom:16px;color:var(--soft);font-size:15px}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--card);border-radius:28px;padding:24px;box-shadow:0 14px 34px #0b2b381f}
+.card h2{font-size:26px;line-height:1.1;margin-bottom:14px}
+.card h3{font-size:15px;font-weight:600;color:var(--sea);margin:18px 0 4px}.card h3:first-child{margin-top:0}
+.quiet{color:var(--soft);font-size:15px}.quiet .btn{margin-top:12px}
+nav{display:flex;gap:6px;overflow-x:auto;background:var(--card);border-radius:28px;padding:6px;margin-bottom:16px;width:fit-content;max-width:100%}
+nav a{flex:none;min-height:44px;display:grid;place-items:center;padding:0 18px;border-radius:22px;text-decoration:none;color:var(--soft);font-weight:500}nav a[aria-current=page]{background:var(--sea);color:light-dark(#fff,#0d2229);font-weight:600}
+input[type=text],input[type=password],input[type=date],textarea{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--soft);border-radius:14px;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+textarea{resize:vertical;min-height:110px;display:block}.main{background:var(--sea);color:light-dark(#fff,#0d2229)}
+.lk{display:inline-grid;place-items:center;text-decoration:none;margin-top:14px}.wide{margin-top:18px}.row{display:flex;gap:10px;align-items:center}.row>input{flex:1}
+.item{display:flex;gap:12px;align-items:center;min-height:52px;border-top:1px solid var(--line)}.item:first-child{border:0}.item>span,.item>.g{flex:1;overflow-wrap:anywhere}.item input[type=checkbox]{flex:none;width:24px;height:24px;accent-color:var(--sea)}
+.done{color:var(--soft);text-decoration:line-through}.tx{background:none;border:0;padding:8px 0;text-align:start;flex:1;overflow-wrap:anywhere}.x{flex:none;border:0;background:none;color:var(--soft);min-width:44px;min-height:44px;font-size:14px}
+.st{min-height:22px;font-size:14px;color:var(--soft);margin-top:8px}.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.fg .full{grid-column:1/-1}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.stamp{color:var(--soft);font-size:13px;margin-top:16px}
+.ev{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:10px 0;text-decoration:none;color:inherit}
+.ev+.ev,.mail+.mail{border-top:1px solid var(--line)}
+.ev time{font-size:15px;color:var(--soft)}.ev b,.mail b{font-weight:600;overflow-wrap:anywhere}
+.ev small{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.past{opacity:.6}.ev.now time{color:var(--coral);font-weight:600}
+a:hover b{text-decoration:underline}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#mailcard{grid-column:1/-1}}
+@media(max-width:640px){.cards{grid-template-columns:minmax(0,1fr)}main,.top,#quote{padding-left:16px;padding-right:16px}.card{padding:20px}#scene .clouds,#scene .birds{display:none}}
+</style>
+<main>
+<nav aria-label="Sections"><a href="#today">Today</a><a href="#fitness">Fitness</a><a href="#journal">Journal</a><a href="#ideas">Ideas for Jon</a></nav>
+<p id="note" role="status" hidden></p>
+<div class="view" id="v-today">
+<div class="cards">
+ <section class="card"><h2>Calendar</h2><p class="quiet">Your personal and business calendars will show here once Google is connected.</p><a class="btn lk" href="https://calendar.google.com/" target="_blank" rel="noopener">Open Google Calendar</a></section>
+ <style>
+ .now{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}.now .t{font:400 72px/.9 "Gilda Display",Georgia,serif}
+ .now p{line-height:1.35}dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 0}
+ dl div{background:var(--wash);border-radius:16px;padding:12px}dt{font-size:14px;color:var(--soft)}dd{margin:2px 0 0;font-weight:600;font-size:17px}
+ .tom{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}.alert{overflow-wrap:anywhere;color:var(--coral);font-weight:600;font-size:15px;margin-top:14px}
+ .air{font-size:14px;color:var(--soft);margin-top:12px}
+ </style>
+ <section class="card"><h2>Weather</h2><div id="wx"><p class="quiet">Looking at the sky…</p></div></section>
+ <style>
+ .mail{display:block;padding:11px 0;text-decoration:none;color:inherit}.mail span{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mail .r{display:flex;gap:10px;justify-content:space-between;align-items:baseline}.mail time{flex:none;font-size:13px;color:var(--soft)}.mail .sn{color:var(--soft);font-size:14px}
+ .seg{display:flex;gap:6px;margin-bottom:10px}.seg button{min-height:44px;padding:6px 16px;border:0;border-radius:22px;background:none;color:var(--soft);font-weight:500}.seg button[aria-pressed=true]{background:var(--wash);color:var(--sea);font-weight:600}
+ </style>
+ <section class="card" id="mailcard"><h2>Unread email</h2>
+  <p class="quiet">Your personal and business inboxes will show here once Google is connected.</p><a class="btn lk" href="https://mail.google.com/" target="_blank" rel="noopener">Open Gmail</a></section>
+</div>
+<section class="card wide"><h2>To-do</h2>
+ <form id="tform" class="row"><input type="text" id="t-new" maxlength="500" placeholder="Add something to do" aria-label="Add something to do" autocomplete="off"><button class="btn main">Add</button></form>
+ <div id="tlist" style="margin-top:10px"><p class="quiet">Opening your list…</p></div><p class="st" id="tst" role="status"></p></section>
+<style>#fact{margin-top:18px;background:light-dark(#ffd9c7,#5a3a34);color:light-dark(#4a2418,#ffe9df);border-radius:28px;padding:22px 24px}#fact h2{font-size:22px;margin-bottom:4px}#fact p{font-size:17px;max-width:68ch}</style>
+<section id="fact" hidden><h2>Today’s fun fact</h2><p id="ft"></p></section>
+</div>
+
+<div class="view" id="v-fitness" hidden><div class="two">
+<section class="card"><h2>Log a workout</h2><form id="fform"><div class="fg">
+ <label class="f full">Activity<input type="text" id="f-act" list="acts" maxlength="60" placeholder="Run" autocomplete="off"></label><datalist id="acts"><option>Run<option>Walk<option>Hike<option>Bike<option>Swim<option>Yoga<option>Strength</datalist>
+ <label class="f">Miles<input type="text" id="f-mi" inputmode="decimal" placeholder="3.5" autocomplete="off"></label>
+ <label class="f">Time<input type="text" id="f-dur" placeholder="35:20" autocomplete="off"></label>
+ <label class="f full">Where<input type="text" id="f-loc" maxlength="120" placeholder="Sweetwater trail" autocomplete="off"></label>
+ <label class="f full">Date (leave empty for today)<input type="date" id="f-date"></label>
+ <label class="f full">Notes<input type="text" id="f-note" maxlength="500" placeholder="How it felt" autocomplete="off"></label></div>
+ <div class="row" style="margin-top:18px"><button class="btn main" id="f-go">Save workout</button><button class="btn" type="button" id="f-x" hidden>Cancel</button></div></form><p class="st" id="fst" role="status"></p></section>
+<section class="card"><h2>Your workouts</h2><dl id="fsum" style="margin:0 0 14px"></dl><div id="flist"><p class="quiet">Opening your log…</p></div></section>
+</div></div>
+
+<div class="view" id="v-journal" hidden><section class="card" id="jbox"><h2>Journal</h2><div id="jin"><p class="quiet">Opening your journal…</p></div><p class="st" id="jst" role="status"></p></section></div>
+
+<div class="view" id="v-ideas" hidden><div class="two">
+<section class="card"><h2>Ideas for Jon</h2><p class="quiet">Tell Jon what would make this app better. Your phone will ask how to send it. Choose Messages or Mail, then pick Jon.</p>
+ <form id="iform"><div class="seg" role="group" aria-label="Kind" style="margin:12px 0 10px;flex-wrap:wrap"><button type="button" aria-pressed="true">New idea</button><button type="button" aria-pressed="false">Change something</button><button type="button" aria-pressed="false">Not working</button></div>
+ <textarea id="i-text" maxlength="4000" aria-label="Your idea" placeholder="It would be lovely if…"></textarea><button class="btn main" style="margin-top:12px">Send to Jon</button></form><p class="st" id="ist" role="status"></p></section>
+<section class="card"><h2>Your ideas</h2><div id="ilist"><p class="quiet">Opening your ideas…</p></div></section>
+</div></div>
+</main>
+
+<style>
+dialog{max-height:88vh;overflow:auto;border:0;border-radius:28px;padding:26px;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink)}dialog::backdrop{background:#0b2b3899}
+dialog h2{font-size:28px;margin-bottom:8px}.f{display:block;margin-top:16px;font-weight:600;font-size:15px}
+.f input{display:block;width:100%;margin-top:6px}
+.sw{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-weight:600;font-size:16px}.sw input{width:24px;height:24px;accent-color:var(--sea)}
+#pform{display:flex;gap:8px;align-items:flex-end}#pform label{flex:1}#pres{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+</style>
+<style>#setup{position:fixed;inset:0;z-index:9;overflow:auto;padding:48px 24px;text-align:center;color:#fff;background:linear-gradient(#3d5479,#8f5a70 70%,#a5604a);font-size:20px}#setup img{width:112px;border-radius:26px}#setup h2{font-size:38px;margin:14px 0 4px}#setup ol{max-width:400px;margin:22px auto;padding:22px 24px 22px 50px;text-align:start;background:#fff;color:#22344c;border-radius:24px}#setup li+li{margin-top:14px}</style>
+<div id="setup" hidden><img src="icon-180.png" alt=""><h2>My Day</h2><p>Add it to your Home Screen</p><ol><li>Tap the <b>Share</b> button. If you don’t see it, tap the <b>three dots</b> first.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on.</li><li>Tap <b>Add</b>.</li></ol><p>All done. Open My Day from its new icon.</p></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Settings</h2>
+<label class="f">Your name<input type="text" id="name" maxlength="40" autocomplete="off"></label>
+<form id="pform"><label class="f">Weather for<input type="text" id="place" placeholder="City or ZIP" autocomplete="off"></label><button class="btn">Find</button></form>
+<div id="pres" class="quiet" role="status"></div>
+<label class="sw">Daily quote<input type="checkbox" id="tq"></label>
+<label class="sw">Daily fun fact<input type="checkbox" id="tf"></label>
+<p class="f">Backup</p><p class="quiet">Everything is saved only on this phone. Save a backup now and then. Journal entries stay locked inside it.</p>
+<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" id="bk">Save a backup</button><label class="btn" style="display:grid;place-items:center">Restore<input type="file" id="rs" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div><p class="st" id="bst" role="status"></p>
+<button class="btn" id="done" style="width:100%;margin-top:14px">Done</button>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const QUOTES=[
+['Isn’t it nice to think that tomorrow is a new day with no mistakes in it yet?','L. M. Montgomery, Anne of Green Gables'],
+['I am not afraid of storms, for I am learning how to sail my ship.','Louisa May Alcott, Little Women'],
+['In every walk with Nature one receives far more than he seeks.','John Muir'],
+['Where you tend a rose, my lad, a thistle cannot grow.','Frances Hodgson Burnett, The Secret Garden'],
+['Only that day dawns to which we are awake.','Henry David Thoreau, Walden'],
+['There is no charm equal to tenderness of heart.','Jane Austen, Emma'],
+['A thing of beauty is a joy for ever.','John Keats, Endymion'],
+['Nothing great was ever achieved without enthusiasm.','Ralph Waldo Emerson, Circles'],
+['How far that little candle throws his beams!','Shakespeare, The Merchant of Venice'],
+['The mountains are calling and I must go.','John Muir'],
+['What do we live for, if it is not to make life less difficult to each other?','George Eliot, Middlemarch'],
+['I exist as I am, that is enough.','Walt Whitman, Song of Myself'],
+['There is nothing like staying at home for real comfort.','Jane Austen, Emma'],
+['Fall seven times, stand up eight.','Japanese proverb'],
+['Things do not change; we change.','Henry David Thoreau, Walden']];
+const FACTS=[
+'American Sign Language is more closely related to French Sign Language than to British Sign Language.',
+'An octopus has three hearts and blue blood.',
+'Torrey pines grow wild in only two places: the San Diego coast and Santa Rosa Island.',
+'A group of flamingos is called a flamboyance.',
+'Butterflies taste with their feet.',
+'The football huddle is widely credited to players at Gallaudet, who circled up so opponents couldn’t read their signs.',
+'A day on Venus is longer than its year.',
+'Wombat droppings are shaped like cubes.',
+'Bananas are botanically berries. Strawberries are not.',
+'Scotland’s national animal is the unicorn.',
+'Sharks have been around longer than trees.',
+'Sea otters sometimes hold paws while they rest, so they don’t drift apart.',
+'On Martha’s Vineyard, hearing and Deaf neighbors once shared a local sign language in everyday life.',
+'The Eiffel Tower grows a few inches taller in summer as its iron warms.',
+'Hummingbirds can fly backward.',
+'California’s White Mountains are home to bristlecone pines more than 4,000 years old.',
+'Every cat’s nose print is different, like a fingerprint.',
+'The Moon drifts about an inch and a half farther from Earth each year.',
+'Rats make tiny, ultrasonic giggles when they are tickled.'];
+
+let S={name:'Anna',lat:32.7448,lon:-116.9989,place:'Spring Valley',quote:true,fact:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('annaDay')||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem('annaDay',JSON.stringify(S))}catch{}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const link=(u,c)=>{const ok=typeof u==='string'&&u.startsWith('https://');const a=el(ok?'a':'div',c);if(ok){a.href=u;a.target='_blank';a.rel='noopener'}return a};
+const plain=s=>new DOMParser().parseFromString(String(s||''),'text/html').body.textContent;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const plus=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)};
+const clock=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const data=r=>{let p=r.payload;if(typeof p==='string')try{p=JSON.parse(p)}catch{}return p||{}};
+const stamp=r=>el('p','stamp','Updated '+clock(new Date(r.cache?.storedAt||Date.now())));
+const quiet=x=>el('p','quiet',x);
+let day=iso(new Date());
+
+function face(){
+ const d=new Date(),h=d.getHours();
+ $('hi').textContent=(h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(S.name?', '+S.name:'');
+ $('date').textContent=d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
+ document.body.dataset.sky=h>=5&&h<8?'dawn':h>=8&&h<16?'day':h>=16&&h<19?'sunset':'night';
+ const n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),q=QUOTES[n%QUOTES.length];
+ $('qt').textContent='“'+q[0]+'”';$('qa').textContent=q[1];$('ft').textContent=FACTS[n%FACTS.length];
+ $('quote').hidden=!S.quote;$('fact').hidden=!S.fact;
+ 
+}
+const W={};
+function drawWx(){
+ const c=W.cur&&data(W.cur),f=W.day&&data(W.day),box=[];
+ const cc=c?.currentConditions,days=f?.dailyForecast||[];
+ const td=iso(new Date());let i=days.findIndex(x=>String(x.date).startsWith(td));if(i<0)i=0;
+ const a=days[i],b=days[i+1];
+ if(cc){
+  const n=el('div','now');n.append(el('span','t',cc.temperature));
+  const p=el('p','',cc.phrase||'');p.append(el('br'),el('span','quiet',S.place+(a?`, high ${a.day?.displayTemperature}, low ${a.night?.displayTemperature}`:'')));n.append(p);box.push(n);
+  const k=cc.iconCode;document.body.dataset.wx=(k>=12&&k<=18)||(k>=39&&k<=42)||k===26||k===29?'rain':(k>=6&&k<=11)||k===38?'cloud':'clear';
+ }
+ const late=new Date().getHours()>=18;
+ const rain=a?(late?a.night?.rainProbabilityValue:Math.max(a.day?.rainProbabilityValue??0,a.night?.rainProbabilityValue??0)):null;
+ const aq=c?.currentAirQuality,dl=el('dl');
+ for(const [t,v] of [[late?'Rain tonight':'Rain today',rain!=null?rain+'%':'–'],['Wind',cc?.extended?.wind||'–'],['Air quality',aq?.category||'–']]){const d=el('div');d.append(el('dt','',t),el('dd','',v));dl.append(d)}
+ box.push(dl);
+ if(aq?.hazardStatement)box.push(el('p','air',aq.hazardStatement));
+ const al=[...new Set((c?.alerts||[]).filter(x=>x.isActive!==false).map(x=>x.name+(x.endDate?` until ${x.endDate}, ${x.endTime}`:'')))];
+ for(const x of al)box.push(el('p','alert',x));
+ if(b)box.push(el('p','tom',`Tomorrow: ${b.day?.phrase||''}, ${b.day?.displayTemperature} / ${b.night?.displayTemperature}, ${Math.max(b.day?.rainProbabilityValue??0,b.night?.rainProbabilityValue??0)}% chance of rain`));
+ box.push(stamp(W.cur||W.day));$('wx').replaceChildren(...box);
+}
+const WMO=c=>c===0?['Clear',1]:c<=2?['Mostly clear',2]:c===3?['Cloudy',7]:c<=48?['Foggy',11]:c<=57?['Drizzle',12]:c<=67?['Rain',18]:c<=77?['Snow',22]:c<=82?['Showers',12]:c<=86?['Snow showers',22]:['Thunderstorms',15];
+const AQ=n=>n<=50?'Good':n<=100?'Moderate':n<=150?'Sensitive groups':n<=200?'Unhealthy':n<=300?'Very unhealthy':'Hazardous';
+const DIR=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?.(15000)});if(!r.ok)throw r;return r.json()};
+let wrun=0;
+async function start(){
+ const me=++wrun,q=`latitude=${S.lat}&longitude=${S.lon}&timezone=auto`;
+ try{
+  const [f,a,n]=await Promise.allSettled([get(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&forecast_days=3`),get(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi`),get(`https://api.weather.gov/alerts/active?point=${S.lat},${S.lon}`)]);
+  if(me!==wrun)return;if(f.status!=='fulfilled')throw f.reason;
+  const c=f.value.current,d=f.value.daily,deg=x=>Math.round(x)+'°',aq=a.value?.current?.us_aqi;
+  W.cur={payload:{currentConditions:{temperature:deg(c.temperature_2m),phrase:WMO(c.weather_code)[0],iconCode:WMO(c.weather_code)[1],extended:{wind:DIR(c.wind_direction_10m)+' '+Math.round(c.wind_speed_10m)+' mph'}},currentAirQuality:aq==null?null:{category:AQ(aq)},alerts:(n.value?.features||[]).map(x=>({name:x.properties?.event||'Weather alert'}))}};
+  W.day={payload:{dailyForecast:d.time.map((t,i)=>({date:t,day:{displayTemperature:deg(d.temperature_2m_max[i]),rainProbabilityValue:d.precipitation_probability_max[i]??0,phrase:WMO(d.weather_code[i])[0]},night:{displayTemperature:deg(d.temperature_2m_min[i]),rainProbabilityValue:d.precipitation_probability_max[i]??0}}))}};
+  drawWx();const p=el('p','stamp'),l=link('https://open-meteo.com/','');l.textContent='Open-Meteo';l.style.color='inherit';p.append('Weather by ',l,n.status==='fulfilled'?', alerts by the National Weather Service':', alerts unavailable right now');$('wx').append(p);
+ }catch{if(me!==wrun||W.cur)return;const b=el('button','btn','Try again');b.onclick=start;const w=el('div','quiet');w.append(quiet('The weather didn’t load. Check your connection.'),b);$('wx').replaceChildren(w)}
+}
+$('refresh').onclick=start;
+$('open').onclick=()=>{$('name').value=S.name;$('place').value=S.place;$('tq').checked=S.quote;$('tf').checked=S.fact;$('pres').replaceChildren();$('dlg').showModal()};
+$('done').onclick=()=>$('dlg').close();
+$('name').oninput=e=>{S.name=e.target.value.trim();save();face()};
+$('tq').onchange=e=>{S.quote=e.target.checked;save();face()};
+$('tf').onchange=e=>{S.fact=e.target.checked;save();face()};
+$('pform').onsubmit=async e=>{
+ e.preventDefault();const q=$('place').value.trim(),out=$('pres');if(!q)return;
+ out.textContent='Searching…';
+ try{
+  const list=(await get('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&countryCode=US&name='+encodeURIComponent(q.replace(/,.*$/,'')))).results||[];
+  if(!list.length){out.textContent='No match. Try a ZIP code.';return}
+  out.replaceChildren(...list.map(x=>{const nm=x.name+(x.admin1?', '+x.admin1:''),b=el('button','btn',nm);b.type='button';b.onclick=()=>{S.lat=x.latitude;S.lon=x.longitude;S.place=x.name;delete W.cur;save();out.textContent='Weather is now for '+nm+'.';$('place').value=x.name;start()};return b}));
+ }catch(err){out.textContent='That search didn’t go through. Try again.'}
+};
+setInterval(()=>{face();if(iso(new Date())!==day){day=iso(new Date());start()}},6e4);
+face();
+start();setInterval(()=>{if(!document.hidden)start()},9e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){face();start()}});
+
+/* ---- sections ---- */
+const VIEWS=['today','fitness','journal','ideas'];
+function view(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'today';document.body.dataset.view=v;
+ for(const x of VIEWS)$('v-'+x).hidden=x!==v;
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',view);view();
+
+/* ---- saved lists ---- */
+const KEY='myday:';
+const store={all(p){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(KEY+p+'/')&&!k.slice((KEY+p).length+1).includes('/'))o.push(k.slice(KEY.length))}return o.sort()},get(p){const x=localStorage.getItem(KEY+p);return x==null?undefined:JSON.parse(x)}};
+const subs=new Set(),fire=()=>subs.forEach(f=>f());
+const snap=p=>{const v=store.get(p);return{id:p.split('/').pop(),exists:v!==undefined,data:()=>v,metadata:{fromCache:false}}};
+const put=(p,v)=>{try{localStorage.setItem(KEY+p,JSON.stringify(v))}catch(e){throw{code:'quota_exceeded'}}fire()};
+const docR=p=>({id:p.split('/').pop(),get:async()=>snap(p),set:async v=>put(p,v),update:async v=>put(p,{...store.get(p),...v}),delete:async()=>{localStorage.removeItem(KEY+p);fire()}});
+const db={doc:docR,collection:p=>({doc:id=>docR(p+'/'+(id||[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(36).padStart(2,'0')).join(''))),add(v){const d=this.doc();return d.set(v).then(()=>d)},onSnapshot(f){const g=()=>{const docs=store.all(p).map(snap);f({docs,size:docs.length,metadata:{fromCache:false}})};subs.add(g);queueMicrotask(g);return()=>subs.delete(g)}})};
+addEventListener('storage',fire);
+let base='';
+const say=(id,x)=>$(id).textContent=x||'';
+const wrong=e=>e?.code==='quota_exceeded'?'This phone’s space for the app is full, so that wasn’t saved.':'That didn’t save. Please try again.';
+function sub(q,box,draw){
+ let seen=0;const t=setTimeout(()=>{if(!seen)$(box).replaceChildren(quiet('Can’t reach your saved items yet. Still trying.'))},1e4);
+ return q.onSnapshot(s=>{if(!s.metadata.fromCache||s.size){seen=1;clearTimeout(t);draw(s)}},()=>{clearTimeout(t);$(box).replaceChildren(quiet('Your saved items aren’t available right now. Reopen the page to try again.'))});
+}
+const xbtn=(t,label,f)=>{const b=el('button','x',t);b.type='button';b.setAttribute('aria-label',label);b.onclick=f;return b};
+const twice=(b,f)=>{let armed=0;b.onclick=()=>{if(armed)return f();armed=1;const o=b.textContent;b.textContent='Tap again to delete';setTimeout(()=>{armed=0;b.textContent=o},4e3)};return b};
+const col=n=>db.collection(base+'/lists/'+n);
+
+/* to-do */
+let tdocs=[],tedit=false;
+function drawTodo(){
+ if(tedit)return;
+ const a=tdocs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>!!x.done-!!y.done||(x.done?y.doneAt-x.doneAt:x.at-y.at)),box=[];
+ if(!a.length)box.push(quiet('Nothing to do. Add your first one above.'));
+ for(const t of a){
+  const w=el('div','item'),c=el('input'),b=el('button','tx'+(t.done?' done':''),t.text),ref=col('todo').doc(t.id);
+  c.type='checkbox';c.checked=!!t.done;c.setAttribute('aria-label','Done: '+t.text);
+  c.onchange=()=>ref.update({done:c.checked,doneAt:c.checked?Date.now():0}).then(()=>say('tst'),e=>say('tst',wrong(e)));
+  b.type='button';b.title='Tap to edit';
+  b.onclick=()=>{tedit=true;const i=el('input');i.type='text';i.value=t.text;i.maxLength=500;i.setAttribute('aria-label','Edit to-do');b.replaceWith(i);i.focus();let off=0;
+   const end=async ok=>{if(off)return;off=1;const v=i.value.trim();tedit=false;if(ok&&v&&v!==t.text)try{await ref.update({text:v})}catch(e){say('tst',wrong(e))}drawTodo()};
+   i.onblur=()=>end(true);i.onkeydown=e=>{if(e.key==='Enter')end(true);if(e.key==='Escape')end(false)}};
+  w.append(c,b,xbtn('Remove','Remove '+t.text,async()=>{const {id,...old}=t;try{await ref.delete();const u=xbtn('Undo','Undo remove',()=>{ref.set(old);say('tst')});$('tst').replaceChildren('Removed. ',u)}catch(e){say('tst',wrong(e))}}));box.push(w);
+ }
+ $('tlist').replaceChildren(...box);
+}
+$('tform').onsubmit=async e=>{e.preventDefault();const i=$('t-new'),text=i.value.trim();if(!text)return;if(!base)return say('tst','Your list isn’t ready yet.');
+ i.value='';try{await col('todo').add({text,done:false,at:Date.now()});say('tst')}catch(x){if(!i.value)i.value=text;say('tst',wrong(x))}};
+
+/* fitness */
+let fdocs=[],fid='',fall=false;
+const VERB={run:'Ran',running:'Ran',walk:'Walked',walking:'Walked',hike:'Hiked',bike:'Biked',swim:'Swam'};
+const secs=x=>{x=x.trim().toLowerCase();if(!x)return 0;if(/^\d+(:\d{1,2}){1,2}$/.test(x))return x.split(':').reduce((a,b)=>a*60+ +b,0);
+ const m=x.match(/^(?:([\d.]+)\s*h\w*)?\s*(?:([\d.]+)\s*(?:m\w*)?)?$/);return m&&(m[1]||m[2])?Math.round((+m[1]||0)*3600+(+m[2]||0)*60):NaN};
+const hms=n=>{n=Math.round(n);const h=Math.floor(n/3600),m=Math.floor(n%3600/60),q=n%60;return h?h+':'+pad(m)+':'+pad(q):m+':'+pad(q)};
+const num=n=>String(Math.round(n*100)/100);
+function drawFit(){
+ const a=fdocs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>String(y.date).localeCompare(String(x.date))||y.at-x.at),box=[];
+ const d=new Date(),mon=iso(plus(-((d.getDay()+6)%7))),wk=a.filter(x=>x.date>=mon&&x.date<=iso(d)),sum=k=>wk.reduce((n,x)=>n+(+x[k]||0),0);
+ $('fsum').replaceChildren(...[['Workouts this week',wk.length],['Miles',num(sum('miles'))],['Time',hms(sum('secs'))]].map(([t,v])=>{const e=el('div');e.append(el('dt','',t),el('dd','',v));return e}));
+ if(!a.length)box.push(quiet('Your first workout will show up here.'));
+ for(const x of fall?a:a.slice(0,20)){
+  const w=el('div','item'),g=el('div','g');g.style.padding='10px 0';
+  const verb=VERB[String(x.act).toLowerCase()];
+  g.append(el('b','',(verb&&x.miles?verb:x.act)+(x.miles?' '+num(x.miles)+(x.miles===1?' mile':' miles'):'')+(x.secs?' in '+hms(x.secs):'')+(x.loc?' at '+x.loc:'')));
+  g.append(el('div','quiet',[new Date(x.date+'T00:00:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}),x.miles&&x.secs?hms(x.secs/x.miles)+' per mile':'',x.note].filter(Boolean).join(', ')));
+  w.append(g,xbtn('Edit','Edit workout',()=>{fid=x.id;$('f-act').value=x.act;$('f-mi').value=x.miles||'';$('f-dur').value=x.secs?hms(x.secs):'';$('f-loc').value=x.loc||'';$('f-date').value=x.date;$('f-note').value=x.note||'';$('f-go').textContent='Save changes';$('f-x').hidden=false;$('f-act').focus()}),
+   twice(xbtn('Remove','Remove workout'),()=>col('fitness').doc(x.id).delete().then(()=>{if(fid===x.id)freset()},e=>say('fst',wrong(e)))));box.push(w);
+ }
+ if(!fall&&a.length>20){const b=el('button','btn','Show all '+a.length);b.onclick=()=>{fall=true;drawFit()};box.push(b)}
+ $('flist').replaceChildren(...box);
+}
+const freset=()=>{fid='';$('fform').reset();$('f-go').textContent='Save workout';$('f-x').hidden=true};
+$('f-x').onclick=freset;
+$('fform').onsubmit=async e=>{e.preventDefault();if(!base)return say('fst','Your log isn’t ready yet.');
+ const act=$('f-act').value.trim(),mt=$('f-mi').value.trim().replace(',','.'),miles=mt?Number(mt.replace(/\s*mi\w*$/i,'')):0,sc=secs($('f-dur').value);
+ if(!act)return say('fst','Add an activity, like Run or Walk.');
+ if(!(miles>=0&&miles<1000))return say('fst','Miles should be a number, like 3.5.');
+ if(!(sc>=0))return say('fst','Write the time like 35:20, or 1:05:00.');
+ const now=Date.now(),old=fdocs.find(x=>x.id===fid)?.data(),rec={act,miles,secs:sc,loc:$('f-loc').value.trim(),date:$('f-date').value||iso(new Date()),note:$('f-note').value.trim(),at:old?.at||now};
+ try{if(fid)await col('fitness').doc(fid).set(rec);else await col('fitness').add(rec);freset();say('fst','Saved. Nice work.')}catch(x){say('fst',wrong(x))}};
+
+/* ideas */
+let kind='New idea';
+const tell=async x=>{const text='My Day app. '+x.kind+': '+x.text;
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);return say('ist','Copied. Paste it in a message to Jon.')}say('ist','Thank you!')}catch(e){say('ist',e?.name==='AbortError'?'Saved here. Tap Send again when you’re ready.':'Saved here, but sharing didn’t open. Tap Send again.')}};
+document.querySelectorAll('#iform .seg button').forEach(b=>b.onclick=()=>{kind=b.textContent;document.querySelectorAll('#iform .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const drawIdeas=s=>{const a=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>y.at-x.at),box=[];
+ if(!a.length)box.push(quiet('Nothing sent yet.'));
+ for(const x of a){const w=el('div','item'),g=el('div','g');g.style.padding='12px 0';
+  g.append(el('div','quiet',x.kind+', '+new Date(x.at).toLocaleDateString([],{month:'short',day:'numeric'})),el('div','',x.text));g.lastChild.style.whiteSpace='pre-wrap';
+  const m=el('button','x','Send again');m.type='button';m.style.cssText='padding:0;font-weight:600;color:var(--sea)';m.onclick=()=>tell(x);g.append(m);
+  w.append(g,twice(xbtn('Remove','Remove idea'),()=>db.doc('ideas/'+x.id).delete().catch(e=>say('ist',wrong(e)))));box.push(w)}
+ $('ilist').replaceChildren(...box)};
+$('iform').onsubmit=async e=>{e.preventDefault();const text=$('i-text').value.trim();if(!text)return say('ist','Write a few words first.');
+ try{await db.collection('ideas').add({text,kind,at:Date.now()});$('i-text').value='';tell({text,kind})}catch(x){say('ist',wrong(x))}};
+
+/* journal: encrypted in this browser before anything is saved */
+const J={raw:null,key:null,off:null,docs:new Map(),cur:null,timer:0,busy:Promise.resolve(),stuck:new Map(),seen:Date.now()};
+const sc=globalThis.crypto?.subtle,rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64=u=>{let x='';for(const c of new Uint8Array(u))x+=String.fromCharCode(c);return btoa(x)},ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+const IT=600000,vault=()=>db.doc(base+'/vault');
+const kek=async(pw,salt,it)=>sc.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},await sc.importKey('raw',new TextEncoder().encode(pw.normalize('NFKC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const wrap=async(pw,raw)=>{const salt=rnd(16),iv=rnd(12);return{salt:b64(salt),iv:b64(iv),it:IT,ct:b64(await sc.encrypt({name:'AES-GCM',iv},await kek(pw,salt,IT),raw))}};
+const unwrap=async(pw,w)=>new Uint8Array(await sc.decrypt({name:'AES-GCM',iv:ub(w.iv)},await kek(pw,ub(w.salt),w.it),ub(w.ct)));
+const aad=id=>new TextEncoder().encode('entry:'+id);
+const enc=async(id,o,k=J.key)=>{const iv=rnd(12);return{v:1,iv:b64(iv),ct:b64(await sc.encrypt({name:'AES-GCM',iv,additionalData:aad(id)},k,new TextEncoder().encode(JSON.stringify(o))))}};
+const dec=async(id,d,k)=>JSON.parse(new TextDecoder().decode(await sc.decrypt({name:'AES-GCM',iv:ub(d.iv),additionalData:aad(id)},k,ub(d.ct))));
+const newCode=()=>[...rnd(24)].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x&31]).join('').match(/.{4}/g).join('-');
+const cleanCode=x=>x.toUpperCase().replace(/[^A-Z0-9]/g,'');
+const pwf=(id,label)=>{const l=el('label','f',label),i=el('input');i.type='password';i.id=id;i.autocomplete='off';i.setAttribute('data-1p-ignore','');i.setAttribute('data-lpignore','true');l.append(i);return l};
+const btn=(t,f,c='btn')=>{const b=el('button',c,t);b.type='button';b.onclick=f;return b};
+const line=(...a)=>{const r=el('div','row');r.style.cssText='margin-top:16px;flex-wrap:wrap';r.append(...a);return r};
+const jshow=(...a)=>{const w=el('div');w.style.maxWidth='620px';w.append(...a);$('jin').replaceChildren(w)};
+const jform=(f,...a)=>{const x=el('form');x.append(...a);x.onsubmit=e=>{e.preventDefault();f()};return x};
+async function jstart(){
+ J.docs.clear();J.cur=null;
+ if(!sc)return jshow(quiet('This browser can’t lock a journal safely, so it’s turned off here. Try another browser.'));
+ let s;try{s=await vault().get()}catch{}
+ if(!s||(!s.exists&&s.metadata.fromCache))return jshow(quiet('Can’t reach your journal just now.'),line(btn('Try again',jstart)));
+ s.exists?jlocked():jsetup();
+}
+function jsetup(){
+ const go=el('button','btn main','Create my journal');
+ const f=jform(async()=>{const a=$('jpw1').value,b=$('jpw2').value;
+  if(a.length<10)return say('jst','Use at least 10 characters. A few words together works well.');if(a!==b)return say('jst','The two passwords don’t match.');
+  go.disabled=true;say('jst','Locking your journal…');
+  try{const again=await vault().get();if(again.exists){say('jst','A journal already exists.');return jlocked()}
+   const raw=rnd(32),code=newCode();await vault().set({v:1,pw:await wrap(a,raw),rc:await wrap(cleanCode(code),raw)});await jopen(raw,true);jcode(code)}catch(e){say('jst',wrong(e));go.disabled=false}},pwf('jpw1','Choose a password'),pwf('jpw2','Type it again'),line(go));
+ jshow(quiet('Anna, choose a password only you know. Your writing is scrambled with it before it is saved, and it never leaves this phone. Jon can’t read it.'),el('p','alert','Don’t reuse a password anyone else knows.'),f);
+}
+function jcode(code){
+ const c=el('p','',code);c.style.cssText='font:600 20px/1.6 ui-monospace,monospace;background:var(--wash);border-radius:16px;padding:16px;margin-top:14px;overflow-wrap:anywhere';
+ say('jst');jshow(el('h3','','Write down your recovery code'),quiet('If you forget your password, this is the only way back in. Nobody can reset it, not even Jon. Keep it somewhere private.'),c,
+  line(btn('Copy code',()=>navigator.clipboard.writeText(code).then(()=>say('jst','Copied.'),()=>say('jst','Copying didn’t work. Please write it down.'))),btn('I saved it',()=>{say('jst');jlist()},'btn main')));
+}
+function jlocked(msg){
+ const go=el('button','btn main','Unlock');
+ jshow(quiet(msg||'Your journal is locked.'),jform(async()=>{const p=$('jpw').value;if(!p)return;go.disabled=true;say('jst','Unlocking…');
+  let v;try{v=(await vault().get()).data()}catch{}
+  if(!v){go.disabled=false;return say('jst','Can’t reach your journal just now.')}
+  let raw;try{raw=await unwrap(p,v.pw)}catch{try{raw=await unwrap(cleanCode(p),v.rc)}catch{}}
+  if(!raw){go.disabled=false;$('jpw')&&($('jpw').value='');return say('jst','That password didn’t work.')}
+  say('jst');await jopen(raw)},pwf('jpw','Password or recovery code'),line(go)));
+}
+async function jopen(raw,hold){
+ J.raw=raw;const k=J.key=await sc.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);J.seen=Date.now();
+ for(const[id,o]of J.stuck)col('journal').doc(id).set(o).then(()=>J.stuck.delete(id),()=>{});
+ if(!hold)jlist();
+ let turn=0;
+ J.off=col('journal').onSnapshot(async s=>{const me=++turn,m=new Map();
+  for(const d of s.docs){const x=d.data(),o=J.docs.get(d.id);if(o?.ct===x.ct)m.set(d.id,o);else try{m.set(d.id,{ct:x.ct,...await dec(d.id,x,k)})}catch{m.set(d.id,{ct:x.ct,bad:true,at:0})}}
+  if(me!==turn||J.key!==k)return;J.docs=m;if($('jl'))jrows()},()=>say('jst','Your entries can’t be reached right now. Reopen the page to try again.'));
+}
+function jlist(){
+ J.cur=null;const l=el('div');l.id='jl';l.style.marginTop='14px';
+ const more=el('details');more.style.marginTop='20px';more.append(el('summary','quiet','Password, recovery code, and how private this is'));
+ more.append(quiet('Entries are encrypted with your password and saved only on this phone. If the phone is lost or this app is deleted, they’re gone unless you saved a backup from Settings. Jon maintains this app’s code, so it relies on nobody altering it. It locks itself after 5 quiet minutes.'),
+  jform(async()=>{const a=$('jnew').value;if(a.length<10)return say('jst','Use at least 10 characters.');try{await vault().update({pw:await wrap(a,J.raw)});$('jnew').value='';say('jst','Password changed.')}catch(e){say('jst',wrong(e))}},pwf('jnew','New password'),line(el('button','btn','Change password'),btn('New recovery code',async()=>{const c=newCode();try{await vault().update({rc:await wrap(cleanCode(c),J.raw)});jcode(c)}catch(e){say('jst',wrong(e))}}))));
+ jshow(line(btn('New entry',()=>jedit(),'btn main'),btn('Lock',()=>jlock())),l,more);jrows();
+}
+function jrows(){
+ const a=[...J.docs].sort((x,y)=>y[1].at-x[1].at);
+ $('jl').replaceChildren(...a.length?a.map(([id,o])=>{const b=el('button','tx item');b.type='button';b.style.cssText='width:100%;padding:12px 0';const g=el('div','g');
+  g.append(el('b','',o.bad?'This entry can’t be opened':o.title||(o.body||'').trim().split('\n')[0].slice(0,80)||'Untitled'),el('div','quiet',o.at?new Date(o.at).toLocaleDateString([],{weekday:'long',month:'long',day:'numeric',year:'numeric'}):''));b.append(g);if(!o.bad)b.onclick=()=>jedit(id);return b}):[quiet('A fresh page. Write whenever you like.')]);
+}
+function jedit(id){
+ const o=id?J.docs.get(id):{title:'',body:'',at:Date.now()};
+ J.cur={id:id||col('journal').doc().id,at:o.at,dirty:false,saved:!!id};
+ const t=el('input');t.type='text';t.id='j-secret-title';t.maxLength=200;t.placeholder='Title, if you like';t.value=o.title||'';t.autocomplete='off';t.setAttribute('aria-label','Title');
+ const x=el('textarea');x.id='j-secret-body';x.maxLength=60000;x.placeholder='Dear diary…';x.value=o.body||'';x.style.cssText='margin-top:12px;min-height:46vh;line-height:1.7;font-size:17px';x.setAttribute('aria-label','Entry');
+ t.oninput=x.oninput=()=>{J.cur.dirty=true;say('jst','Writing…');clearTimeout(J.timer);J.timer=setTimeout(jsave,1200)};
+ const del=btn('Delete',null,'x');twice(del,async()=>{const c=J.cur;clearTimeout(J.timer);c.dirty=false;await J.busy;try{if(c.saved)await col('journal').doc(c.id).delete();J.docs.delete(c.id);say('jst','Deleted.');jlist()}catch(e){say('jst',wrong(e))}});
+ say('jst');jshow(line(btn('All entries',async()=>{if(await jsave())jlist()}),btn('Lock',()=>jlock()),del),el('p','quiet',new Date(o.at).toLocaleString([],{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'})),t,x);
+ $('jin').querySelector('p').style.margin='14px 0 10px';x.focus();
+}
+function jsave(){
+ clearTimeout(J.timer);const c=J.cur;if(!c?.dirty||!J.key)return J.busy.then(()=>true);
+ const o={title:$('j-secret-title').value,body:$('j-secret-body').value,at:c.at},k=J.key;c.dirty=false;
+ return J.busy=J.busy.then(async()=>{let e;try{e=await enc(c.id,o,k);await col('journal').doc(c.id).set(e);c.saved=true;J.stuck.delete(c.id);if(J.key===k){J.docs.set(c.id,{ct:e.ct,...o});if(J.cur===c&&!c.dirty)say('jst','Saved and locked with your password.')}return true}
+  catch(x){if(e)J.stuck.set(c.id,e);c.dirty=true;say('jst',wrong(x));return false}});
+}
+async function jlock(msg){
+ if(!J.key)return;await jsave();J.off?.();J.off=null;J.raw?.fill(0);J.raw=J.key=J.cur=null;J.docs.clear();clearTimeout(J.timer);
+ jlocked(J.stuck.size?'Locked. Your last change is waiting to save. Keep this page open and unlock again.':msg);say('jst');
+}
+for(const x of['keydown','pointerdown'])addEventListener(x,()=>J.seen=Date.now(),true);
+const idle=()=>{if(J.key&&Date.now()-J.seen>3e5)jlock('Locked after a quiet spell.')};
+setInterval(idle,1e4);document.addEventListener('visibilitychange',()=>document.hidden?jsave():idle());
+
+base='data/users/me';
+sub(db.collection('ideas'),'ilist',drawIdeas);
+sub(col('todo'),'tlist',s=>{tdocs=s.docs;drawTodo()});
+sub(col('fitness'),'flist',s=>{fdocs=s.docs;drawFit()});
+jstart();
+navigator.storage?.persist?.().catch(()=>{});
+/* backup */
+$('bk').onclick=async()=>{await jsave();const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(KEY)||k==='annaDay')o[k]=localStorage.getItem(k)}
+ const f=new File([JSON.stringify({app:'myday',v:1,at:Date.now(),items:o})],'my-day-backup-'+iso(new Date())+'.json',{type:'application/json'});
+ try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}say('bst','Keep that file somewhere safe.')}catch(e){if(e?.name!=='AbortError')say('bst','The backup didn’t save. Try again.')}};
+$('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=JSON.parse(await f.text());e.target.value='';if(b.app!=='myday')throw 0;
+ const v=KEY+base+'/vault',mine=localStorage.getItem(v);if(mine&&b.items[v]&&mine!==b.items[v])return say('bst','This phone already has a different journal, so nothing was restored.');
+ let n=0;for(const[k,x]of Object.entries(b.items))if((k.startsWith(KEY)||k==='annaDay')&&typeof x==='string'&&localStorage.getItem(k)==null){JSON.parse(x);localStorage.setItem(k,x);n++}
+ fire();if(!J.key)jstart();say('bst',n?'Restored. Anything already here was kept.':'Everything in that backup is already here.')}catch{say('bst','That file isn’t a My Day backup, or it didn’t fit.')}};
+const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+if(!app&&/iPhone|iPad/.test(navigator.userAgent))$('setup').hidden=false;
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+}
+</script>
+</body>
+</html>
