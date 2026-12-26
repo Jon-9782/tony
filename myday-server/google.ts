@@ -1,9 +1,10 @@
 // My Day: Google sign-in and read-only calendar/email data for the family app.
 // Runs as the "google" edge function in the "My Day Family" Supabase project.
-// Secrets (set in the Supabase dashboard): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+// Secret (set in the Supabase dashboard): GOOGLE_CLIENT_SECRET. The client ID is public and lives here.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
+const CLIENT_ID = env("GOOGLE_CLIENT_ID") || "100028072717-4sg3jfb33b5h9283eeb7qaemsu86lgf0.apps.googleusercontent.com";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
@@ -48,7 +49,7 @@ async function token(params: Record<string, string>) {
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: env("GOOGLE_CLIENT_ID"), client_secret: env("GOOGLE_CLIENT_SECRET"), ...params }),
+    body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: env("GOOGLE_CLIENT_SECRET"), ...params }),
   });
   // deno-lint-ignore no-explicit-any
   const j: any = await r.json().catch(() => ({}));
@@ -145,12 +146,12 @@ Deno.serve(async (req: Request) => {
     if (req.method === "GET" && path === "/start") {
       const state = url.searchParams.get("state") || "", dh = url.searchParams.get("dh") || "";
       if (!/^[a-f0-9]{32}$/.test(state) || !/^[a-f0-9]{64}$/.test(dh)) return go(DONE + "#no-link");
-      if (!env("GOOGLE_CLIENT_ID") || !env("GOOGLE_CLIENT_SECRET")) return go(DONE + "#no-setup");
+      if (!env("GOOGLE_CLIENT_SECRET")) return go(DONE + "#no-setup");
       await db.from("g_states").delete().lt("created_at", new Date(Date.now() - 3600e3).toISOString());
       const { error } = await db.from("g_states").insert({ state, device_hash: dh });
       if (error) return go(DONE + "#no-link");
       const q = new URLSearchParams({
-        client_id: env("GOOGLE_CLIENT_ID"), redirect_uri: REDIRECT, response_type: "code",
+        client_id: CLIENT_ID, redirect_uri: REDIRECT, response_type: "code",
         scope: `openid email ${SCOPE_CAL} ${SCOPE_MAIL}`, access_type: "offline", prompt: "consent select_account", state,
       });
       return go("https://accounts.google.com/o/oauth2/v2/auth?" + q);
