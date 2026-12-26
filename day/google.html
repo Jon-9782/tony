@@ -60,7 +60,7 @@ function doGet(e) {
   });
   const out = { ok: true, email: Session.getEffectiveUser().getEmail(), events: events };
   if (q.mail === '1') {
-    out.threads = GmailApp.search('is:unread in:inbox -category:promotions -category:social', 0, 12).map(function (th) {
+    out.threads = GmailApp.search('is:unread in:inbox category:primary', 0, 12).map(function (th) {
       const ms = th.getMessages(), m = ms[ms.length - 1];
       return { id: th.getId(), f: m.getFrom(), s: th.getFirstMessageSubject(), d: th.getLastMessageDate().toISOString() };
     });
